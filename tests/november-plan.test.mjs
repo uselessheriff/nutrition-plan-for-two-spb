@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {activeMenus,planningPrices,weekFourteenStock,currentPrices,actual13,currentForecast as activeForecast,week14MealsOnly} from '../plan-source/november-current.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
@@ -52,20 +53,19 @@ test('receipt forms and quantities do not turn whole fish into fillets or unknow
 test('native recipe amounts and generated shopping use the same November source',async()=>{
  const source=await readFile(new URL('../app/november-plan-data.ts',import.meta.url),'utf8');const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
  const generated=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
- assert.equal(generated.novemberTotal,18659.36);
- for(const [i,w] of generated.novemberMenuWeeks.entries()){for(const [j,m] of w.meals.entries()){const raw=novemberWeeks[i].meals[j];assert.equal(m.recipe.portions,raw.yieldPieces?`1 пирог (${raw.yieldPieces} кусочков)`:raw.portions+' порции');assert.deepEqual(m.recipe.steps,raw.steps);assert.deepEqual(m.recipe.ingredients,Object.entries(raw.items).map(([id,n])=>novemberPrices[id].name+' — '+n+' '+novemberPrices[id].unit));}}
+ assert.equal(generated.novemberTotal,activeForecast.cycleKopecks/100);
+ for(const [i,w] of generated.novemberMenuWeeks.entries()){for(const [j,m] of w.meals.entries()){const raw=activeMenus[i].meals[j],prices=planningPrices(w);assert.equal(m.recipe.portions,raw.yieldPieces?`1 пирог (${raw.yieldPieces} кусочков)`:raw.portions+' порции');assert.deepEqual(m.recipe.steps,raw.steps);assert.deepEqual(m.recipe.ingredients,Object.entries(raw.items).map(([id,n])=>prices[id].name+' — '+n+' '+prices[id].unit));}}
  const html=await readFile(new URL('../public/november-plan.html',import.meta.url),'utf8');assert(html.includes('id="use-stock"'));assert(html.includes('id="all-csv"'));assert(!html.includes('/*MODEL*/'));assert.doesNotMatch(html,/check\.yandex|nutrition-memory|E:\\|fn=|fpd=/i);
 });
 test('downloaded CSV has a UTF-8 BOM, real newlines and the selected stock scenario',async()=>{
  const html=await readFile(new URL('../public/november-plan.html',import.meta.url),'utf8');
  const start=html.indexOf('function csv(weeks)'),end=html.indexOf('function download(',start);assert(start>0&&end>start);
  const csv=new Function('novemberPrices','calculation',html.slice(start,end)+';return csv(calculation.weeks);');
- for(const useProjectedStock of [true,false]){
-  const calculation=calculateNovember({useProjectedStock});const text=csv(novemberPrices,calculation);
-  assert.equal(text.charCodeAt(0),0xfeff);assert(!text.includes('\\r\\n'));
-  assert.equal(text.split('\r\n').length,1+calculation.weeks.reduce((n,w)=>n+w.rows.filter(r=>r.purchase>0).length,0));
-  assert(text.includes(useProjectedStock?'учтён, проверить':'не учтён'));
- }
+ const calculation=activeForecast,text=csv(currentPrices,calculation);
+ assert.equal(text.charCodeAt(0),0xfeff);assert(!text.includes('\\r\\n'));
+ assert.equal(text.split('\r\n').length,1+calculation.weeks.reduce((n,w)=>n+w.rows.filter(r=>r.purchase>0).length,0));
+ assert(text.includes('Остатки на 9 ноября'));assert(text.includes('Расчётный перенос'));
+
 });
 
 test('actual week13 inventory, baking and week12 reported purchases stay separate',async()=>{
@@ -108,4 +108,36 @@ test('mince is bought as mince, never made from fillets, and prices match the pu
  const calc=calculateNovember();for(const i of [0,3]){const r=calc.weeks[i].rows.find(r=>r.id==='turkeymince');assert.equal(r.used,450);assert.equal(r.purchase,450);assert.equal(r.costKopecks,24999);assert.equal(r.closing,0);}
  const chicken=calc.weeks[0].rows.find(r=>r.id==='chicken');assert.equal(chicken.used,900);assert.equal(chicken.purchase,900);
  const oats=novemberWeeks[0].meals.find(m=>m.id==='n13-7');assert(oats.steps[0].includes('разомните вилкой'));assert.equal(oats.items.oats,120);assert.equal(oats.items.milk,250);
+});
+
+test('week 14 uses measured stock instead of projections; all milk and bread consumed early',()=>{
+ const w=activeMenus[1],calc=activeForecast.weeks[0],row=id=>calc.rows.find(r=>r.id===id);
+ assert.deepEqual(w.meals.filter(m=>m.items.milk).map(m=>[m.day,m.items.milk]),[['Пн',500],['Вт',400]]);
+ assert.deepEqual(w.meals.filter(m=>m.items.yogurt).map(m=>[m.day,m.items.yogurt]),[['Пн',150],['Вт',100]]);
+ assert.equal(w.meals[0].items.bread,260);assert.equal(w.meals[0].items.chicken,280);
+ for(const [id,n] of Object.entries(weekFourteenStock))assert.equal(row(id).opening,n,id);
+ assert.equal(row('rice').opening,8*60);assert.equal(row('pork').used,215);assert.equal(row('cutlets').used,120);
+ assert.deepEqual(w.meals.filter(m=>m.day==='Вс').map(m=>[m.type,m.portions]),[['Завтрак',2],['Обед',2],['Ужин',3]]);
+ assert.deepEqual(w.meals.filter(m=>m.type==='Ужин').map(m=>m.portions),[3,3,3,3,3,2,3]);
+ assert(w.meals.every(m=>m.steps.length>=4&&!/рыб|капуст|перлов/i.test(m.title)));
+ for(const id of ['milk','bread','turkeymince','yogurt','egg','cutlets','pork','rice','broccoli','apple','freshlemon','onion','peas','oats','semolina','pasta','tomato','ginger'])assert.equal(row(id).purchase,0,id);
+ for(const id of ['milk','bread','turkeymince','yogurt','egg','cutlets','pork','broccoli','apple','freshlemon','onion','tomato'])assert.equal(row(id).closing,0,id);
+ assert.equal(row('chicken').purchase,750);assert.equal(row('chicken').used,1030);assert.equal(row('peas').closing,480);
+ assert.equal(row('flour').opening,null);assert.equal(row('flour').used,253);assert.equal(row('salt').opening,null);
+});
+test('November actuals, core basket and extras reconcile without double counting',()=>{
+ assert.deepEqual(actual13.rows.map(r=>r.kopecks),[299917,42166,58968,100000]);assert.equal(actual13.foodKopecks,501051);
+ const w=activeForecast.weeks[0];assert.equal(week14MealsOnly.foodKopecks,117384);assert.equal(w.foodKopecks,191781);assert.equal(w.bufferKopecks,9600);assert.equal(w.totalKopecks,201381);
+ assert.equal(activeForecast.cycleKopecks,actual13.foodKopecks+activeForecast.weeks.reduce((sum,w)=>sum+w.totalKopecks,0));
+ assert.equal(activeForecast.hasUnpricedPurchases,false);
+ let stock=weekFourteenStock;
+ for(const [i,week] of activeForecast.weeks.entries()){
+  const demand={...novemberExtras.items},next={};for(const m of activeMenus[i+1].meals)for(const [id,n] of Object.entries(m.items))demand[id]=(demand[id]||0)+n;
+  for(const r of week.rows){assert.equal(r.used,demand[r.id]||0,r.id);if(r.household)continue;
+   assert.equal(r.opening,stock[r.id]||0);assert.equal(r.opening+r.purchase-r.used,r.closing);
+   const p=currentPrices[r.id];assert.equal(r.purchase%p.increment,0);if(r.purchase)assert.equal(r.costKopecks,(r.purchase/p.increment)*p.pricePerIncrementKopecks);
+   next[r.id]=r.carryForward;
+  }stock=next;
+ }
+ assert.equal(currentPrices.turkeymince.source.date,'2026-11-01');assert.equal(currentPrices.turkeymince.pricePerIncrementKopecks,19999);assert.equal(currentPrices.salt.source.paidKopecks,5499);
 });

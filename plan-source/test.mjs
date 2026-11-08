@@ -43,6 +43,30 @@ const legacy='{"entries":[{"name":"old","amount":100}]}';const h2=harness({'pete
 console.log('PASS: 44 historical recipes, legacy scenarios and 8 current weekly menus, budgets, package rounding, inventory conservation, first-week pantry, modal rendering, forms, XSS escaping, legacy preservation.');
 console.log(JSON.stringify(tiers.map((t,i)=>({limit:t.cap,total:calculate(i).total,weeks:calculate(i).weeks.map(w=>w.total)}))));
 assert.equal((h.node('shopping-weeks').innerHTML.match(/class="shopping-week surface"/g)||[]).length,8);
+// The entire September/October surface is archived once week 12 has real receipts.
+// Never offer those receipts as a new purchase or duplicate their rows.
+const archived=h.node('shopping-weeks').innerHTML;
+for(let index=0;index<8;index++)assert.equal(archived.split('data-shopping-week="'+index+'"').length,2);
+assert(archived.includes('Неделя 12 · покупки'));assert(archived.includes('5083,53 ₽')||archived.includes('5 083,53 ₽'));
+assert(archived.includes('бытовые товары'));assert(!archived.includes('data-buy-product='));
+assert(!archived.includes('Что купить на неделю 12'));assert(!archived.includes('data-download-week='));
+for(const id of ['budget-switch','journal','price-analysis'])assert(!html.includes('id="'+id+'"'));
+const dated=harness({'petersburg-ration-september-2026-v2':JSON.stringify({grains:{rice:640},grainSnapshot:'2026-10-25',entries:[]})});
+assert.equal(vm.runInContext('saved.previousGrains.rice',dated.context),640);
+assert.equal(vm.runInContext('seed.filter(x=>x.period==="w0").reduce((s,x)=>s+x.amount,0).toFixed(2)',dated.context),'3331.30');
+const {currentForecast,currentPrices}=await import('./november-current.mjs');
+const {groupShoppingRows}=await import('./shopping-departments.mjs');
+for(const week of currentForecast.weeks){
+ const buying=week.rows.filter(r=>r.purchase>0);
+ const groups=groupShoppingRows(buying.map(r=>({...r,cost:r.costKopecks})),id=>currentPrices[id].name);
+ assert.deepEqual(groups.flatMap(g=>g.rows.map(r=>r.id)).sort(),buying.map(r=>r.id).sort());
+ assert.equal(groups.reduce((sum,g)=>sum+g.total,0),week.foodKopecks);
+}
+console.log('PASS: eight archived disclosures, separate receipt history, preserved dated stock and complete department coverage of current shopping.');
+
+// Exercise the retained purchase renderer on the archived calculation separately from the actuals UI.
+const renderArchivePlan=h=>vm.runInContext('shoppingWeek(7,plan().weeks[7])',h.context);
+h.node('shopping-weeks').innerHTML=renderArchivePlan(h);
 for(let index=7;index<8;index++){
  const rendered=h.node('shopping-weeks').innerHTML.split('data-shopping-week="'+index+'"')[1].split('</details></div></details>')[0];
  assert(rendered.includes('Что купить на неделю '+(index+5)));
@@ -53,7 +77,7 @@ for(let index=7;index<8;index++){
 }
 h.node('shopping-weeks').events.toggle({target:{dataset:{shoppingWeek:'7'},open:true}});
 vm.runInContext('renderShopping()',h.context);
-assert.match(h.node('shopping-weeks').innerHTML,/data-shopping-week="7" open/);
+assert.match(renderArchivePlan(h),/data-shopping-week="7" open/);
 vm.runInContext('download=(name,data,type)=>{globalThis.exported={name,data,type}};downloadShopping(7)',h.context);
 assert.equal(vm.runInContext('exported.name',h.context),'zakupka-nedelya-12-25000.csv');
 assert(!html.includes('id="budget-switch"'));
@@ -62,7 +86,7 @@ assert(!html.includes('id="price-analysis"'));
 console.log('PASS: 8 weekly purchase disclosures, purchase-only lists, fixed 25k, CSV week 12, hidden methodology removed');
 
 // Primary mobile rows show purchase deficit, not the total recipe requirement.
-const mobile=harness();
+const mobile=harness();const archiveMarkup=mobile.node('shopping-weeks').innerHTML;mobile.node('shopping-weeks').innerHTML=renderArchivePlan(mobile);
 for(let index=7;index<8;index++){
  const list=mobile.node('shopping-weeks').innerHTML.split('data-shopping-week="'+index+'"')[1].split('<div class="shopping-actions">')[0];
  assert.match(list,/<span>Продукт<\/span><span>Купить<\/span><span>Цена<\/span>/);
@@ -80,14 +104,15 @@ for(let index=7;index<8;index++){
 const fillet=calculate(1,{},true).weeks[0].rows.find(r=>r.id==='chicken');
 assert.equal(fillet.used,1140);assert.equal(fillet.opening,760);assert.equal(fillet.purchase,400);
 assert(mobile.node('stock-notes').innerHTML.includes('3 пакетика ≈180 г'));
-const known=harness({'petersburg-ration-september-2026-v2':JSON.stringify({grains:{rice:640},grainSnapshot:'2026-10-25',entries:[]})});
+const known=harness({'petersburg-ration-september-2026-v2':JSON.stringify({grains:{rice:640},grainSnapshot:'2026-11-01',entries:[]})});
+known.node('shopping-weeks').innerHTML=renderArchivePlan(known);
 assert(!known.node('shopping-weeks').innerHTML.split('data-shopping-week="7"')[1].split('<div class="shopping-actions">')[0].includes('data-buy-product="rice"'));
 const css=await readFile(new URL('style.css',import.meta.url),'utf8');
 const oldGrains=harness({'petersburg-ration-september-2026-v2':JSON.stringify({grains:{rice:640},entries:[]})});
 assert.equal(vm.runInContext('saved.previousGrains.rice',oldGrains.context),640);
 assert.equal(vm.runInContext('plan().weeks[7].remaining.rice',oldGrains.context),0);
 assert.equal(vm.runInContext('plan().weeks[7].remaining.rice',known.context),580);
-assert(mobile.node('shopping-weeks').innerHTML.split('data-shopping-week="0"')[1].includes('не список для повторной закупки'));
+assert(archiveMarkup.split('data-shopping-week="0"')[1].includes('не список для повторной закупки'));
 assert.equal(vm.runInContext('seed.filter(x=>x.period==="w0").reduce((s,x)=>s+x.amount,0).toFixed(2)',mobile.context),'3331.30');
 assert(css.includes('grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.8fr)'));
 assert(css.includes('.buy-list strong {font-size:1rem'));

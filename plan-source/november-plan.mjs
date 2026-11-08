@@ -245,17 +245,17 @@ export const novemberPriceNote='Плановые цены опираются н�
 export const novemberStorageNote='Сразу проверьте срок имеющихся творога и молока: пригодный творог для субботы и молоко для поздних дней при необходимости заморозьте сейчас порциями. Размораживайте в холодильнике. Покупайте скоропортящееся на нужную неделю и проверяйте сроки. Сырое мясо для поздних дней и излишки заморозьте в день покупки порциями. Оставшиеся творог, сыр, молоко, тортильи и пассату для следующей недели переносите только после своевременной заморозки; молочное после размораживания используйте для готовки. Яйца и открытый лимонный сок переносите только в пределах срока на упаковке. Если хранение не обеспечено, перед закупкой обнулите соответствующий запас и пересчитайте дефицит.';
 export const novemberExtras={title:'Дополнения на неделю',items:{mandarin:1500,banana:500,pear:700,juice:1000,bar:2},note:'Фрукты распределить на неделю вдвоём; фрукты из рецептов завтраков посчитаны дополнительно. Сок и сырки — по желанию, их стоимость включена. Для сока выбрана подтверждённая упаковка 2 л: половину можно заморозить пригодной для следующей недели. Не нужно допивать сверх желания или срока хранения.'};
 
-export function calculateNovember({useProjectedStock=true,stockOverrides={}}={}){
- const money=n=>Math.round(n);let stock={...(useProjectedStock?novemberOpeningStock:{}),...stockOverrides};
- for(const [id,value] of Object.entries(stock))if(!novemberPrices[id]||!Number.isFinite(value)||value<0)throw Error('Invalid stock override '+id);
+export function calculateNovember({useProjectedStock=true,stockOverrides={},openingStock=novemberOpeningStock,weeksToPlan=novemberWeeks,prices=novemberPrices,extras=novemberExtras}={}){
+ const money=n=>Math.round(n);let stock={...(useProjectedStock?openingStock:{}),...stockOverrides};
+ for(const [id,value] of Object.entries(stock))if(!prices[id]||!Number.isFinite(value)||value<0)throw Error('Invalid stock override '+id);
  const kitchen={};
- const weeks=novemberWeeks.map(week=>{
+ const weeks=weeksToPlan.map(week=>{
   const needed={},alloc={};
-  const consume=(name,items)=>{for(const [id,q] of Object.entries(items)){if(!novemberPrices[id])throw Error('Unknown ingredient '+id);needed[id]=(needed[id]||0)+q;(alloc[id]??=[]).push([name,q]);}};
-  for(const m of week.meals)consume(`${m.day} ${m.type} · ${m.title}`,m.items);consume(novemberExtras.title,novemberExtras.items);
+  const consume=(name,items)=>{for(const [id,q] of Object.entries(items)){if(!prices[id])throw Error('Unknown ingredient '+id);needed[id]=(needed[id]||0)+q;(alloc[id]??=[]).push([name,q]);}};
+  for(const m of week.meals)consume(`${m.day} ${m.type} · ${m.title}`,m.items);consume(extras.title,extras.items);
   const ids=[...new Set([...Object.keys(needed),...Object.keys(stock)])];const next={};
   const rows=ids.map(id=>{
-   const p=novemberPrices[id],used=needed[id]||0;
+   const p=prices[id],used=needed[id]||0;
    if(p.storage==='home'){kitchen[id]=(kitchen[id]||0)+used;return {id,used,opening:null,purchase:0,closing:null,costKopecks:0,carryForward:null,alloc:alloc[id]||[],household:true};}
    const opening=stock[id]||0,units=Math.max(0,Math.ceil((used-opening)/p.increment-1e-9)),purchase=units*p.increment,closing=Math.round((opening+purchase-used)*1000)/1000;
    const carryForward=['dry','freeze','eggs','label'].includes(p.storage)?closing:0;next[id]=carryForward;
@@ -264,6 +264,6 @@ export function calculateNovember({useProjectedStock=true,stockOverrides={}}={})
   stock=next;const foodKopecks=rows.reduce((s,r)=>s+r.costKopecks,0),bufferKopecks=Math.ceil(foodKopecks*.05/100)*100;
   return {number:week.number,label:week.label,unknownPurchases:rows.filter(r=>r.costKopecks===null).map(r=>r.id),rows,foodKopecks,bufferKopecks,totalKopecks:foodKopecks+bufferKopecks};
  });
- const baseNeeds=Object.entries(kitchen).map(([id,used])=>{const p=novemberPrices[id];return {id,used,availableQuantity:null,purchaseIfNone:p.increment?Math.ceil(used/p.increment)*p.increment:null,costIfNoneKopecks:p.increment?Math.ceil(used/p.increment)*p.pricePerIncrementKopecks:null};});
+ const baseNeeds=Object.entries(kitchen).map(([id,used])=>{const p=prices[id];return {id,used,availableQuantity:null,purchaseIfNone:p.increment?Math.ceil(used/p.increment)*p.increment:null,costIfNoneKopecks:p.increment&&p.pricePerIncrementKopecks!==null?Math.ceil(used/p.increment)*p.pricePerIncrementKopecks:null};});
  return {hasUnpricedPurchases:weeks.some(w=>w.unknownPurchases.length>0),period:'2–29 ноября 2026',weeks,baseNeeds,remaining:stock,useProjectedStock,totalKopecks:weeks.reduce((s,w)=>s+w.totalKopecks,0),foodKopecks:weeks.reduce((s,w)=>s+w.foodKopecks,0),bufferKopecks:weeks.reduce((s,w)=>s+w.bufferKopecks,0),conditionalPricedBaseKopecks:baseNeeds.reduce((s,r)=>s+(r.costIfNoneKopecks||0),0),unpricedBase:baseNeeds.filter(r=>r.costIfNoneKopecks===null).map(r=>r.id),budgetKopecks:2500000};
 }
