@@ -120,14 +120,21 @@ test('week 14 uses measured stock instead of projections; all milk and bread con
  assert.deepEqual(w.meals.filter(m=>m.day==='Вс').map(m=>[m.type,m.portions]),[['Завтрак',2],['Обед',2],['Ужин',3]]);
  assert.deepEqual(w.meals.filter(m=>m.type==='Ужин').map(m=>m.portions),[3,3,3,3,3,2,3]);
  assert(w.meals.every(m=>m.steps.length>=4&&!/рыб|капуст|перлов/i.test(m.title)));
- for(const id of ['milk','bread','turkeymince','yogurt','egg','cutlets','pork','rice','broccoli','apple','freshlemon','onion','peas','oats','semolina','pasta','tomato','ginger'])assert.equal(row(id).purchase,0,id);
- for(const id of ['milk','bread','turkeymince','yogurt','egg','cutlets','pork','broccoli','apple','freshlemon','onion','tomato'])assert.equal(row(id).closing,0,id);
+ for(const id of ['milk','bread','turkeymince','yogurt','cutlets','pork','rice','broccoli','apple','freshlemon','onion','peas','oats','semolina','pasta','tomato','ginger'])assert.equal(row(id).purchase,0,id);
+ for(const id of ['milk','bread','turkeymince','yogurt','cutlets','pork','broccoli','apple','freshlemon','onion','tomato'])assert.equal(row(id).closing,0,id);
+ const lunch=w.meals.find(m=>m.day==='Вс'&&m.type==='Обед');
+ assert.equal(lunch.title,'Шарлотка с яблоками');
+ assert.equal(lunch.items.apple,450);
+ assert.equal(lunch.items.egg,3);
+ assert.equal(row('apple').used,710);
+ const eggs=row('egg');
+ assert.deepEqual([eggs.used,eggs.opening,eggs.purchase,eggs.closing,eggs.costKopecks],[7,4,10,7,12999]);
  assert.equal(row('chicken').purchase,750);assert.equal(row('chicken').used,1030);assert.equal(row('peas').closing,480);
- assert.equal(row('flour').opening,null);assert.equal(row('flour').used,253);assert.equal(row('salt').opening,null);
+ assert.equal(row('flour').opening,null);assert.equal(row('flour').used,213);assert.equal(row('salt').opening,null);
 });
 test('November actuals, core basket and extras reconcile without double counting',()=>{
  assert.deepEqual(actual13.rows.map(r=>r.kopecks),[299917,42166,58968,100000]);assert.equal(actual13.foodKopecks,501051);
- const w=activeForecast.weeks[0];assert.equal(week14MealsOnly.foodKopecks,117384);assert.equal(w.foodKopecks,191781);assert.equal(w.bufferKopecks,9600);assert.equal(w.totalKopecks,201381);
+ const w=activeForecast.weeks[0];assert.equal(week14MealsOnly.foodKopecks,130383);assert.equal(w.foodKopecks,204780);assert.equal(w.bufferKopecks,10300);assert.equal(w.totalKopecks,215080);
  assert.equal(activeForecast.cycleKopecks,actual13.foodKopecks+activeForecast.weeks.reduce((sum,w)=>sum+w.totalKopecks,0));
  assert.equal(activeForecast.hasUnpricedPurchases,false);
  let stock=weekFourteenStock;

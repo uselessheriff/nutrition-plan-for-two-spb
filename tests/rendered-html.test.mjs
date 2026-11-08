@@ -15,7 +15,7 @@ test("renders four useful sections with weeks 1–16 and week 14 selected",async
  for(const id of ["archive","purchases","stock","expenses"])assert(html.includes('page-tab-'+id));
  for(let n=1;n<=16;n++)assert(html.includes('archive-week-tab-'+n));
  assert.match(html,/id="archive-week-tab-14"[^>]*aria-pressed="true"/);
- assert(html.includes("Запеканка из вчерашнего хлеба и яблочная галета"));
+ assert(html.includes("Запеканка из вчерашнего хлеба и шарлотка с яблоками"));
  for(const removed of ["Новые 4 недели","Пример журнала","Выгода продуктов и ценовые сигналы","База рецептов","Выберите месячный лимит"])assert(!html.includes(removed),removed);
 });
 test("generates archived weeks 5–8 and planned weeks 9–12 from the same fixed-25k source",async()=>{

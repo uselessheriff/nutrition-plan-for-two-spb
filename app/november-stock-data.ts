@@ -92,7 +92,7 @@ export const confirmedStock = [
   {
     "name": "Манка",
     "quantity": "225 г",
-    "remaining": "185 г"
+    "remaining": "195 г"
   },
   {
     "name": "Хлеб",
