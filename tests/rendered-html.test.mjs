@@ -15,7 +15,7 @@ test("renders four useful sections with weeks 1–16 and week 15 selected",async
  for(const id of ["archive","purchases","stock","expenses"])assert(html.includes('page-tab-'+id));
  for(let n=1;n<=16;n++)assert(html.includes('archive-week-tab-'+n));
  assert.match(html,/id="archive-week-tab-15"[^>]*aria-pressed="true"/);
- assert(html.includes("Гуляш с булгуром, горбуша и творожный манник"));
+ assert(html.includes("Гороховый суп с рёбрышками, слабосолёная горбуша и манник"));
  for(const removed of ["Новые 4 недели","Пример журнала","Выгода продуктов и ценовые сигналы","База рецептов","Выберите месячный лимит"])assert(!html.includes(removed),removed);
 });
 test("generates archived weeks 5–8 and planned weeks 9–12 from the same fixed-25k source",async()=>{

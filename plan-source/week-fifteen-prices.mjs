@@ -190,6 +190,57 @@ const updates={
       "massBasis": "purchased_weight_or_volume"
     }
   },
+  "smokedRibs": {
+    "name": "Свиные рёбрышки варёно-копчёные, с костью",
+    "unit": "г",
+    "increment": 500,
+    "storage": "fresh",
+    "pricePerIncrementKopecks": 39999,
+    "priceRule": "Цена ранее оплаченного количества",
+    "incrementBasis": "Количество по прошлой покупке",
+    "source": {
+      "observationId": "receipt-2026-09-12:items:20",
+      "date": "2026-09-12",
+      "name": "Рёбрышки ЛЕНТА FRESH свиные копчёно-варёные",
+      "paidKopecks": 39999,
+      "quantity": 0.5,
+      "unit": "kg",
+      "massBasis": "purchased_weight_or_volume"
+    }
+  },
+  "leafLettuce": {
+    "name": "Листовой салат в горшочке",
+    "unit": "шт.",
+    "increment": 1,
+    "storage": "fresh",
+    "pricePerIncrementKopecks": 6999,
+    "priceRule": "Цена ранее оплаченного количества",
+    "incrementBasis": "Количество по прошлой покупке",
+    "source": {
+      "observationId": "legacy-week4-4",
+      "date": "2026-08-29",
+      "name": "Салат листовой в горшочке",
+      "paidKopecks": 6999,
+      "quantity": 1,
+      "unit": "pcs",
+      "massBasis": "purchased_weight_or_volume"
+    }
+  },
+  "saltedPinkSalmon": {
+    "name": "Филе горбуши слабосолёное, ломтики",
+    "unit": "г",
+    "increment": 100,
+    "storage": "fresh",
+    "pricePerIncrementKopecks": 16999,
+    "priceRule": "Розничный ориентир по карточке «Дивный Берег» в «Перекрёстке»",
+    "incrementBasis": "Упаковка 100 г",
+    "note": "Цена в вашем магазине может отличаться.",
+    "estimateSource": {
+      "retailer": "Перекрёсток",
+      "checkedOn": "2026-11-15",
+      "url": "https://www.perekrestok.ru/product/gorbusha-divnyy-bereg-slabosolyonaya-narezka-100g--2112799"
+    }
+  },
   "flour": {
     "name": "Мука пшеничная",
     "unit": "г",

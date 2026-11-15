@@ -155,13 +155,20 @@ test('November 16 pantry replaces the projection and the milk reserved for drink
  assert.deepEqual(week.meals.filter(m=>m.type==='Ужин').map(m=>m.portions),[3,3,3,3,3,2,3]);
  assert.deepEqual(week.meals.filter(m=>m.day==='Вс').map(m=>[m.type,m.portions]),[['Завтрак',2],['Обед',2],['Ужин',3]]);
  assert.equal(week.meals.filter(m=>m.type==='Ужин'&&m.items.chicken).length,2);
- assert.deepEqual(latestMenus.flatMap(w=>w.meals.filter(m=>m.items.fishwhole).map(m=>[w.number,m.day])),[[15,'Пт']]);
- assert.equal(rows.fishwhole.purchase,1000);
+ assert.deepEqual(latestMenus.flatMap(w=>w.meals.filter(m=>m.items.fishwhole||m.items.saltedPinkSalmon).map(m=>[w.number,m.day])),[[15,'Пт']]);
+ assert(!rows.fishwhole);
+ const soup=week.meals.find(m=>m.day==='Ср'),fish=week.meals.find(m=>m.day==='Пт');
+ assert.match(soup.title,/Гороховый суп/);assert.deepEqual([soup.items.peas,soup.items.smokedRibs,soup.items.carrot],[200,500,120]);
+ assert.deepEqual([fish.items.saltedPinkSalmon,fish.items.rice,fish.items.broccoli,fish.items.bread,fish.items.leafLettuce],[300,180,400,90,1]);
+ assert.deepEqual([rows.smokedRibs.purchase,rows.smokedRibs.costKopecks,rows.leafLettuce.purchase,rows.leafLettuce.costKopecks],[500,39999,1,6999]);
+ assert.deepEqual([rows.saltedPinkSalmon.purchase,rows.saltedPinkSalmon.costKopecks,rows.bread.purchase],[300,50997,330]);
+ assert.equal(latestPrices.smokedRibs.source.date,'2026-09-12');assert.equal(latestPrices.leafLettuce.source.date,'2026-08-29');
+ assert(!latestPrices.saltedPinkSalmon.source);assert.equal(latestPrices.saltedPinkSalmon.estimateSource.retailer,'Перекрёсток');
  for(const [id,n] of Object.entries(weekFifteenStock))assert.equal(rows[id].opening,n,id);
  for(const id of ['egg','sourcream','cheese','passata','freshlemon','tomato','cutlets','carrot','potato','pasta','rice']){
   assert.equal(rows[id].purchase,0,id);assert.equal(rows[id].closing,0,id);
  }
- assert.deepEqual([rows.rice.used,rows.cutlets.used,rows.peas.closing,rows.oats.closing,rows.semolina.closing],[180,120,440,120,120]);
+ assert.deepEqual([rows.rice.used,rows.cutlets.used,rows.peas.closing,rows.oats.closing,rows.semolina.closing],[180,120,480,120,120]);
  assert.deepEqual([rows.butter.opening,rows.butter.purchase,rows.butter.used,rows.butter.closing],[0,180,114,66]);
  const milkForFood=week.meals.reduce((sum,m)=>sum+(m.items.milk||0),0);
  assert.equal(milkForFood,960);assert.equal(householdMilk15.items.milk,440);assert.equal(rows.milk.purchase,1400);
@@ -170,9 +177,9 @@ test('November 16 pantry replaces the projection and the milk reserved for drink
 });
 test('week 14 receipts and week 15 purchases reconcile independently in kopecks',()=>{
  assert.deepEqual([actual14.receiptsKopecks,actual14.extraKopecks,actual14.foodKopecks],[316931,19000,335931]);
- assert.equal(week15MealsOnly.foodKopecks,305752);
+ assert.equal(week15MealsOnly.foodKopecks,333927);
  const w=latestForecast.weeks[0];
- assert.deepEqual([w.foodKopecks,w.bufferKopecks,w.totalKopecks],[410749,20600,431349]);
+ assert.deepEqual([w.foodKopecks,w.bufferKopecks,w.totalKopecks],[438924,22000,460924]);
  assert.deepEqual(latestForecast.weeks.map(w=>w.number),[15,16]);
  let stock=weekFifteenStock;
  for(const [i,planned] of latestForecast.weeks.entries()){
@@ -188,5 +195,5 @@ test('week 14 receipts and week 15 purchases reconcile independently in kopecks'
   assert.equal(planned.unknownPurchases.length,0);assert.equal(planned.foodKopecks,planned.rows.reduce((a,r)=>a+r.costKopecks,0));
  }
  assert.equal(latestForecast.cycleActualKopecks,actual13.foodKopecks+actual14.foodKopecks);
- assert.equal(latestForecast.cycleKopecks,1810055);
+ assert.equal(latestForecast.cycleKopecks,1839630);
 });
