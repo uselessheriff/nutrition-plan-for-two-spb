@@ -245,7 +245,7 @@ export const novemberPriceNote='Плановые цены опираются н�
 export const novemberStorageNote='Сразу проверьте срок имеющихся творога и молока: пригодный творог для субботы и молоко для поздних дней при необходимости заморозьте сейчас порциями. Размораживайте в холодильнике. Покупайте скоропортящееся на нужную неделю и проверяйте сроки. Сырое мясо для поздних дней и излишки заморозьте в день покупки порциями. Оставшиеся творог, сыр, молоко, тортильи и пассату для следующей недели переносите только после своевременной заморозки; молочное после размораживания используйте для готовки. Яйца и открытый лимонный сок переносите только в пределах срока на упаковке. Если хранение не обеспечено, перед закупкой обнулите соответствующий запас и пересчитайте дефицит.';
 export const novemberExtras={title:'Дополнения на неделю',items:{mandarin:1500,banana:500,pear:700,juice:1000,bar:2},note:'Фрукты распределить на неделю вдвоём; фрукты из рецептов завтраков посчитаны дополнительно. Сок и сырки — по желанию, их стоимость включена. Для сока выбрана подтверждённая упаковка 2 л: половину можно заморозить пригодной для следующей недели. Не нужно допивать сверх желания или срока хранения.'};
 
-export function calculateNovember({useProjectedStock=true,stockOverrides={},openingStock=novemberOpeningStock,weeksToPlan=novemberWeeks,prices=novemberPrices,extras=novemberExtras}={}){
+export function calculateNovember({useProjectedStock=true,stockOverrides={},openingStock=novemberOpeningStock,weeksToPlan=novemberWeeks,prices=novemberPrices,extras=novemberExtras,additionalUses={}}={}){
  const money=n=>Math.round(n);let stock={...(useProjectedStock?openingStock:{}),...stockOverrides};
  for(const [id,value] of Object.entries(stock))if(!prices[id]||!Number.isFinite(value)||value<0)throw Error('Invalid stock override '+id);
  const kitchen={};
@@ -253,6 +253,7 @@ export function calculateNovember({useProjectedStock=true,stockOverrides={},open
   const needed={},alloc={};
   const consume=(name,items)=>{for(const [id,q] of Object.entries(items)){if(!prices[id])throw Error('Unknown ingredient '+id);needed[id]=(needed[id]||0)+q;(alloc[id]??=[]).push([name,q]);}};
   for(const m of week.meals)consume(`${m.day} ${m.type} · ${m.title}`,m.items);consume(extras.title,extras.items);
+  for(const use of additionalUses[week.number]??[])consume(use.title,use.items);
   const ids=[...new Set([...Object.keys(needed),...Object.keys(stock)])];const next={};
   const rows=ids.map(id=>{
    const p=prices[id],used=needed[id]||0;
