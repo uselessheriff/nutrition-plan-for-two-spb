@@ -1,0 +1,20 @@
+import {calculateNovember} from './november-plan.mjs';
+import {menuWeeks as archivedMenus, pricesForWeek as archivedPrices, purchasesByWeek as previousPurchases, actual13, actual14} from './november-from-week15.mjs';
+import {actual15} from './week-fifteen-actual.mjs';
+import {weekSixteenPrices} from './week-sixteen-prices.mjs';
+import {weekSixteen,weekSixteenStock,stock16Notes,storage16,pearDessert16,extras16,fridge16,freezer16,pantry16} from './week-sixteen.mjs';
+
+export {weekSixteen,weekSixteenPrices,weekSixteenStock,stock16Notes,storage16,extras16,fridge16,freezer16,pantry16,actual13,actual14,actual15};
+export const menuWeeks = [...archivedMenus.filter(week => week.number < 16),weekSixteen];
+export const pricesForWeek = week => week.number === 16 ? weekSixteenPrices : archivedPrices(week);
+const settings = {openingStock:weekSixteenStock, prices:weekSixteenPrices, additionalUses:{16:[pearDessert16]}};
+const noExtras = {title:'',items:{}};
+const regularMeals = {...weekSixteen, meals:weekSixteen.meals.filter(meal => meal.type !== 'В дорогу')};
+export const week16MealsOnly = calculateNovember({...settings, weeksToPlan:[regularMeals],extras:noExtras}).weeks[0];
+const withFlight = calculateNovember({...settings,weeksToPlan:[weekSixteen],extras:noExtras}).weeks[0];
+const remaining = calculateNovember({...settings,weeksToPlan:[weekSixteen],extras:extras16});
+export const flightIncrementKopecks = withFlight.foodKopecks - week16MealsOnly.foodKopecks;
+export const extrasIncrementKopecks = remaining.foodKopecks - withFlight.foodKopecks;
+const actualKopecks = actual13.foodKopecks + actual14.foodKopecks + actual15.foodKopecks;
+export const forecast = {...remaining,period:'23–28 ноября 2026',cycleActualKopecks:actualKopecks,cycleKopecks:actualKopecks+remaining.totalKopecks};
+export const purchasesByWeek = {...previousPurchases,16:remaining.weeks[0]};

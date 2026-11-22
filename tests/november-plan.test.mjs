@@ -1,3 +1,4 @@
+import {menuWeeks as travelMenus,pricesForWeek as travelPricesForWeek,weekSixteenPrices as travelPrices,weekSixteenStock,fridge16,weekSixteen,week16MealsOnly,flightIncrementKopecks,extrasIncrementKopecks,forecast as travelForecast,actual15} from '../plan-source/november-from-week16.mjs';
 import test from 'node:test';
 import {menuWeeks as latestMenus,pricesForWeek,weekFifteenPrices as latestPrices,weekFifteenStock,week15MealsOnly,forecast as latestForecast,actual14,householdMilk15} from '../plan-source/november-from-week15.mjs';
 import {activeMenus,planningPrices,weekFourteenStock,currentPrices,actual13,currentForecast as activeForecast,week14MealsOnly} from '../plan-source/november-current.mjs';
@@ -54,18 +55,18 @@ test('receipt forms and quantities do not turn whole fish into fillets or unknow
 test('native recipe amounts and generated shopping use the same November source',async()=>{
  const source=await readFile(new URL('../app/november-plan-data.ts',import.meta.url),'utf8');const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
  const generated=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
- assert.equal(generated.novemberTotal,latestForecast.cycleKopecks/100);
- for(const [i,w] of generated.novemberMenuWeeks.entries()){for(const [j,m] of w.meals.entries()){const raw=latestMenus[i].meals[j],prices=pricesForWeek(w);assert.equal(m.recipe.portions,raw.yieldPieces?`1 пирог (${raw.yieldPieces} кусочков)`:raw.portions+' порции');assert.deepEqual(m.recipe.steps,raw.steps);assert.deepEqual(m.recipe.ingredients,Object.entries(raw.items).map(([id,n])=>prices[id].name+' — '+n+' '+prices[id].unit));}}
+ assert.equal(generated.novemberTotal,travelForecast.cycleKopecks/100);
+ for(const [i,w] of generated.novemberMenuWeeks.entries()){for(const [j,m] of w.meals.entries()){const raw=travelMenus[i].meals[j],prices=travelPricesForWeek(w);assert.equal(m.recipe.portions,raw.yieldPieces?`1 пирог (${raw.yieldPieces} кусочков)`:raw.portions+' порции');assert.deepEqual(m.recipe.steps,raw.steps);assert.deepEqual(m.recipe.ingredients,Object.entries(raw.items).map(([id,n])=>prices[id].name+' — '+n+' '+prices[id].unit));}}
  const html=await readFile(new URL('../public/november-plan.html',import.meta.url),'utf8');assert(html.includes('id="use-stock"'));assert(html.includes('id="all-csv"'));assert(!html.includes('/*MODEL*/'));assert.doesNotMatch(html,/check\.yandex|nutrition-memory|E:\\|fn=|fpd=/i);
 });
 test('downloaded CSV has a UTF-8 BOM, real newlines and the selected stock scenario',async()=>{
  const html=await readFile(new URL('../public/november-plan.html',import.meta.url),'utf8');
- const start=html.indexOf('function csv(weeks)'),end=html.indexOf('function download(',start);assert(start>0&&end>start);
+ const start=html.indexOf('function csv(weeks,'),end=html.indexOf('function download(',start);assert(start>0&&end>start);
  const csv=new Function('novemberPrices','calculation',html.slice(start,end)+';return csv(calculation.weeks);');
- const calculation=latestForecast,text=csv(latestPrices,calculation);
+ const calculation=travelForecast,text=csv(travelPrices,calculation);
  assert.equal(text.charCodeAt(0),0xfeff);assert(!text.includes('\\r\\n'));
  assert.equal(text.split('\r\n').length,1+calculation.weeks.reduce((n,w)=>n+w.rows.filter(r=>r.purchase>0).length,0));
- assert(text.includes('Остатки на 16 ноября'));assert(text.includes('Расчётный перенос'));
+ assert(text.includes('Остатки на 23 ноября'));assert(!text.includes('Расчётный перенос'));
 
 });
 
@@ -196,4 +197,27 @@ test('week 14 receipts and week 15 purchases reconcile independently in kopecks'
  }
  assert.equal(latestForecast.cycleActualKopecks,actual13.foodKopecks+actual14.foodKopecks);
  assert.equal(latestForecast.cycleKopecks,1839630);
+});
+
+test('short week clears the fridge, uses the fish in one salad and preserves intact freezer portions',()=>{
+ const weekly=travelForecast.weeks[0],rows=Object.fromEntries(weekly.rows.map(row=>[row.id,row]));
+ assert.deepEqual(weekSixteen.meals.map(m=>[m.day,m.type,m.portions]),[
+  ['Пн','Ужин',3],['Вт','Ужин',3],['Ср','Ужин',3],['Чт','Ужин',3],['Пт','Ужин',3],
+  ['Сб','Завтрак',2],['Сб','Ужин',2],['Сб','В дорогу',2]]);
+ for(const id of [...fridge16,'saltedTrout','onion','potato','beef','pork','buckwheat']){
+  assert.equal(rows[id].used,weekSixteenStock[id],id);assert.equal(rows[id].closing,0,id);assert.equal(rows[id].purchase,0,id);
+ }
+ const friday=weekSixteen.meals[4];assert.deepEqual(['saltedTrout','rice','broccoli','bread','leafLettuce'].map(id=>friday.items[id]),[385,180,400,90,1]);
+ assert.equal(weekSixteen.meals.filter(m=>m.items.saltedTrout).length,1);
+ assert.deepEqual([rows.smokedRibs.used,rows.smokedRibs.closing,rows.cutlets.closing],[430,435,120]);
+ assert.deepEqual([rows.bulgur.closing,rows.peas.closing,rows.rice.closing,rows.oats.closing,rows.semolina.closing],[60,485,320,50,220]);
+ assert.equal(rows.egg.used,10);assert.equal(rows.egg.closing,0);
+ for(const id of ['sourcream','bread','carrot','broccoli','leafLettuce','freshlemon','mandarin','fruitDrink','bar'])assert.equal(rows[id].closing,0,id);
+ assert.equal(weekly.rows.filter(r=>r.purchase>0).length,12);
+ assert.deepEqual([week16MealsOnly.foodKopecks,flightIncrementKopecks,extrasIncrementKopecks,weekly.foodKopecks,weekly.bufferKopecks,weekly.totalKopecks],[63324,3699,46597,113620,5700,119320]);
+ assert.equal(weekly.rows.reduce((s,r)=>s+r.costKopecks,0),weekly.foodKopecks);
+ assert.deepEqual(actual15.rows.map(r=>r.kopecks),[683424,52288,46998]);
+ for(const r of actual15.rows)assert.equal(r.items.reduce((s,i)=>s+i.kopecks,0),r.kopecks);
+ assert.equal(actual15.rows[1].evidence,'sum_of_visible_lines');assert.equal(actual15.foodKopecks,782710);
+ assert.equal(travelForecast.cycleKopecks,1739012);
 });

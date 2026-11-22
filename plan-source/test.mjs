@@ -54,7 +54,7 @@ for(const id of ['budget-switch','journal','price-analysis'])assert(!html.includ
 const dated=harness({'petersburg-ration-september-2026-v2':JSON.stringify({grains:{rice:640},grainSnapshot:'2026-10-25',entries:[]})});
 assert.equal(vm.runInContext('saved.previousGrains.rice',dated.context),640);
 assert.equal(vm.runInContext('seed.filter(x=>x.period==="w0").reduce((s,x)=>s+x.amount,0).toFixed(2)',dated.context),'3331.30');
-const {forecast:currentForecast,weekFifteenPrices:currentPrices}=await import('./november-from-week15.mjs');
+const {forecast:currentForecast,weekSixteenPrices:currentPrices}=await import('./november-from-week16.mjs');
 const {groupShoppingRows}=await import('./shopping-departments.mjs');
 for(const week of currentForecast.weeks){
  const buying=week.rows.filter(r=>r.purchase>0);
