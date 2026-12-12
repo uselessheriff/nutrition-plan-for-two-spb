@@ -72,7 +72,12 @@ test("keeps historical accounting separate from future weeks and never invents c
  assert.match(page,/const confirmedPurchases=\[\.\.\.expenses,/);
  assert.doesNotMatch(page,/confirmedTotal\s*\/\s*menuWeeks.length/);
  assert(page.includes('history.outcome!=="unconfirmed"'));
- assert(page.includes('CookedArchive'));
+ assert(page.includes('<DishArchive openMeal={openMeal} cooked={cooked}'));
+ const cards=JSON.parse(await read('app/dish-costs.json')).catalog;
+ const variants=cards.flatMap(c=>c.variants);
+ assert.equal(variants.filter(row=>row.state==='cooked').length,7);
+ assert(variants.some(row=>row.state==='planned'));
+ assert(variants.some(row=>row.state==='skipped'));
  assert(page.includes('cookedKey'));
  assert(page.includes('history?.outcome'));
  assert.match(page,/event\.origin!==window\.location\.origin/);

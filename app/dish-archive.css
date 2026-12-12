@@ -1,0 +1,58 @@
+.past-plans {display:flex;flex-wrap:wrap;gap:8px 18px;margin:-8px 0 26px}
+.past-plans>.panel-detail {margin:0;min-width:0;max-width:100%;border:0;background:transparent;padding:0}
+.past-plans>.panel-detail[open] {flex-basis:100%}
+.past-plans>.panel-detail>summary,.archive-legend>summary,.price-breakdown>summary {color:#315d47;font-size:.95rem;cursor:pointer;font-weight:600;padding:8px 0}
+.archive-heading,.dish-results,.version-caption,.version-total {display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.archive-heading {justify-content:space-between;border-bottom:2px solid #28553e;padding:0 0 12px}
+.dish-catalog .archive-heading h2 {border:0;padding:0}
+.dish-catalog button:not(.history-summary) {border:1px solid #a6bcaa;border-radius:9px;color:#24513a;background:#fff;cursor:pointer;padding:9px 13px;font:inherit;font-weight:600;font-size:.93rem}
+.dish-catalog button:not(.history-summary):hover {background:#e2eee3}
+.dish-catalog button:disabled {opacity:.55}
+.dish-controls {display:grid;grid-template-columns:1.55fr 1.15fr 1fr;gap:12px;padding:20px 0 12px}
+.dish-controls label {min-width:0;font-size:.86rem;font-weight:600;color:#3a5849}
+.dish-controls select,.dish-controls input {display:block;width:100%;min-width:0;margin-top:6px;border:1px solid #b1c5b7;border-radius:10px;line-height:1.35;font-family:inherit;font-size:1rem;font-weight:400;background:#fff;color:#203b33;min-height:44px;padding:8px 12px}
+.dish-controls select {appearance:none;background-color:#fff;background-image:linear-gradient(45deg,transparent 50%,#346049 50%),linear-gradient(135deg,#346049 50%,transparent 50%);background-repeat:no-repeat;background-size:6px 6px;background-position:calc(100% - 19px) 52%,calc(100% - 13px) 52%;padding-right:32px}
+.dish-controls input::placeholder {color:#5d7169}
+.dish-catalog :is(input,button,summary,select,a):focus-visible {outline:3px solid #347451;outline-offset:3px}
+.dish-results {gap:8px 20px;font-size:.93rem;color:#3a5849}
+.dish-results span {font-weight:650;font-variant-numeric:tabular-nums}
+.dish-results label {display:flex;gap:8px;align-items:center;cursor:pointer;min-height:36px}
+.dish-results input {accent-color:#28553e;width:18px;height:18px;margin:0}
+.dish-catalog .dish-results button {border:0;text-decoration:underline;padding:4px 0;background:none}
+.archive-legend {border-bottom:1px solid #bdd0c2;padding-bottom:8px}
+.archive-legend p,.archive-version p {font-size:.94rem}
+.archive-dish {overflow-wrap:anywhere}
+.archive-dish[open]>.history-summary {color:#1f5437}
+.archive-dish .history-summary {align-items:center;cursor:pointer}
+.archive-dish .history-summary em,.archive-state {display:inline-block;font-size:.82rem;line-height:1.5;font-weight:600;padding:2px 9px;border-radius:7px;background:#e1eee1;color:#2c6041;font-style:normal}
+.archive-dish .history-summary em {margin-left:10px}
+.archive-versions {display:grid;gap:12px;margin:0 0 18px}
+.archive-version {background:#f0f5ef;padding:18px 22px;border-radius:14px;min-width:0}
+.version-caption {font-size:.89rem;justify-content:space-between;gap:6px;color:#45604f;margin-bottom:8px}
+.archive-state.planned {background:#e1e9e3;color:#465b4d}
+.archive-state.skipped {background:#f6e8d5;color:#79522b}
+.version-total {gap:8px 16px;margin-block:12px;font-size:.97rem}
+.version-total button {margin-left:auto}
+.price-breakdown {border-top:1px solid #ceded1;padding-top:4px}
+.ingredient-costs>div {display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px 12px;align-items:start;border-top:1px solid #d5e0d4;padding:10px 0;font-size:.96rem;line-height:1.4}
+.ingredient-costs b {font-weight:600;font-variant-numeric:tabular-nums}
+.ingredient-costs a {text-decoration:underline;color:#22583c}
+.carry-portion {margin-top:14px;padding-top:12px;border-top:2px solid #b6ccbb}
+.recent-cooked {margin:15px 0;padding:14px 0}
+.dish-empty {padding:24px 0}
+@media (max-width:860px) {
+  .dish-controls {grid-template-columns:1fr 1fr}
+  .dish-controls label:first-child {grid-column:1/-1}
+}
+@media (max-width:570px) {
+  .past-plans {display:block;margin-bottom:18px}
+  .dish-controls {grid-template-columns:1fr;gap:10px;padding-top:12px}
+  .dish-controls select,.dish-controls input {margin-top:3px}
+  .archive-version {padding:14px 12px}
+  .version-total {display:grid}
+  .version-total button {margin:3px 0 0;width:fit-content}
+  .archive-dish .history-summary>span:last-child {white-space:normal;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;text-align:left}
+  .archive-dish .history-summary>span:last-child small {margin-top:0}
+  .archive-heading {gap:8px}
+  .dish-results {gap:2px 14px}
+}

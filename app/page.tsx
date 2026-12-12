@@ -2,7 +2,9 @@
 import {week12ActualItems,week12Household,actual15,actual14,actual13} from "./november-stock-data";
 import "./compact-workspace.css";
 import "./december.css";
-import {Menu,Stock,Purchases,CookedArchive,Spending} from "./december-sections";
+import "./dish-archive.css";
+import {DishArchive} from "./dish-archive";
+import {Menu,Stock,Purchases,Spending} from "./december-sections";
 import {initialOptions,rubles,type BasketOptions,type MenuCard} from "./december-shopping";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { baseWeeks, expenses, weekFourPurchases, type Meal, type Week } from "./plan-data";
@@ -204,11 +206,32 @@ export default function Home(){
     try{localStorage.setItem(cookedKey,JSON.stringify(next));setStorageFailed(false);}
     catch{setStorageFailed(true);}
   }
+  useEffect(()=>{
+    const followLink=()=>{
+      if(window.location.hash==="#archive"){
+        setSelected(null);
+        setActivePage("archive");
+        setView("archive");
+        window.scrollTo({top:0});
+      }
+    };
+    followLink();
+    window.addEventListener("hashchange",followLink);
+    return ()=>window.removeEventListener("hashchange",followLink);
+  },[]);
+  function selectMenu(next:PlanView){
+    setView(next);
+    if(next==="archive"||window.location.hash==="#archive"){
+      const url=new URL(window.location.href);
+      url.hash=next==="archive"?"archive":"";
+      window.history.replaceState(window.history.state,"",url);
+    }
+    window.scrollTo({top:0});
+  }
   function showPage(page:PageId){
     setSelected(null);
     setActivePage(page);
-    if(page==="archive")setView("menu");
-    window.scrollTo({top:0});
+    selectMenu("menu");
   }
   function openMeal(card:MenuCard,event:MouseEvent<HTMLButtonElement>){
     setRecipeTrigger(event.currentTarget);
@@ -231,18 +254,18 @@ export default function Home(){
       {activePage==="archive"&&<section id="page-archive" role="tabpanel" aria-labelledby="page-tab-archive">
         <div className="section-lead">
           <div><h1>{view==="menu"?"13–20 декабря":"Архив блюд"}</h1>
-            <p>{view==="menu"?"Меню на двоих":'Приготовленные блюда и прошлые меню'}{calendar&&view==="menu"?' · '+calendar.russianDate+' · '+calendar.moscowTime+' МСК':''}</p>
+            <p>{view==="menu"?"Меню на двоих":'В списке указана цена последней версии. Раскройте блюдо, чтобы сравнить недели.'}{calendar&&view==="menu"?' · '+calendar.russianDate+' · '+calendar.moscowTime+' МСК':''}</p>
           </div>
           <div className="segments">
-            <button aria-pressed={view==="menu"} onClick={()=>setView("menu")}>Меню</button>
-            <button aria-pressed={view==="archive"} id="open-archive" onClick={()=>setView("archive")}>Архив</button>
+            <button aria-pressed={view==="menu"} onClick={()=>selectMenu("menu")}>Меню</button>
+            <button aria-pressed={view==="archive"} id="open-archive" onClick={()=>selectMenu("archive")}>Архив</button>
           </div>
         </div>
         {view==="menu"?<Menu openMeal={openMeal} options={options} cooked={cooked} today={calendar?.moscowDateKey} showShopping={()=>showPage("purchases")}/>:<>
-          <CookedArchive openMeal={openMeal} cooked={cooked}/>
+          <div className="past-plans">
           <details className="panel-detail menu-library">
             <summary>Прошлые меню · 16 недель</summary>
-            <p>Здесь собраны все рецепты из прошлых планов. Приготовленные блюда с подтверждением перечислены выше.</p>
+            <p>Откройте неделю, чтобы посмотреть меню по дням.</p>
             <div className="library-selector"><label htmlFor="archive-period">Выберите неделю</label>
               <select id="archive-period" value={weekNumber} onChange={event=>setWeekNumber(Number(event.target.value))}>
                 {[...menuWeeks].reverse().map(week=><option key={week.number} value={week.number}>{week.number} · {formatPlanWeekRange(PLAN_WEEK_RANGES[week.number-1]).replace(' 2026','')}</option>)}
@@ -272,6 +295,12 @@ export default function Home(){
             </div>
             {oldShopping&&<PlanFrame view="shopping" november={shoppingCycle==="november"}/>}
           </details>
+          </div>
+          <DishArchive openMeal={openMeal} cooked={cooked} openRecipe={(week,index,target)=>{
+            const past=menuWeeks[week-1].meals[index];
+            setRecipeTrigger(target);
+            setSelected({meal:past,label:'Неделя '+week+' · '+past.day+' · '+past.type});
+          }}/>
         </>}
       </section>}
       {activePage==="purchases"&&<section id="page-purchases" role="tabpanel" aria-labelledby="page-tab-purchases"><Purchases options={options} change={setOptions}/></section>}

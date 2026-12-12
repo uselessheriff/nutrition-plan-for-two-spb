@@ -1,5 +1,5 @@
 import {useState, type MouseEvent} from 'react';
-import {december,cookedHistory} from './december-data';
+import {december} from './december-data';
 import {basket,downloadCSV,periods,rubles,shoppingCSV,type BasketOptions,type MenuCard,type Period} from './december-shopping';
 import {weeklySpend} from './weekly-spend';
 import {formatPlanWeekRange,PLAN_WEEK_RANGES} from './plan-calendar';
@@ -131,31 +131,6 @@ export function Stock({options,change}:ShoppingState){
       </aside>
     </div>
   </>;
-}
-
-export function CookedArchive({openMeal,cooked}:MenuActions){
-  return <section className="cooked-list">
-    <h2>Что готовили</h2>
-    <p className="help-line">Себестоимость по количеству ингредиентов в блюде. Раскройте строку, чтобы увидеть состав и допущения. Цены взяты из справочника покупок, недостающие оценки помечены.</p>
-    {december.meals.filter(m=>cooked.includes(m.id)).map(m=>
-      <button key={m.id} type="button" className="history-summary current-cooked" onClick={event=>openMeal(m,event)}>
-        <span><strong>{m.title}</strong><small>{m.date} декабря · отметка на этом устройстве</small></span>
-        <span>{rubles(m.amount)}<small>{rubles(Math.round(m.amount/m.yieldCount))} за порцию</small></span>
-      </button>)}
-    {cookedHistory.map(entry=>
-      <details className="archive-dish" key={entry.title}>
-        <summary className="history-summary"><span><strong>{entry.title}</strong>
-          <small>{shortRange(entry.week)} · {entry.method}</small></span>
-          <span>{entry.partial?'Учтено ':'≈ '}{rubles(entry.amount)}
-            <small>{entry.servings?rubles(Math.round(entry.amount/entry.servings))+' за '+(entry.unit==='порция'?'порцию':entry.unit):'за всё блюдо'}</small>
-          </span>
-        </summary>
-        <div className="line-explanation"><p>{entry.note}</p>
-          {entry.lines.map(line=><div className="balanced-row" key={line.label}><span>{line.label}</span><b>{rubles(line.amount)}</b></div>)}
-        </div>
-      </details>)}
-    <p className="help-line">Набор для выпечки за 780 ₽ учтён в расходах одной покупкой. Суммы для штруделей и шарлотки рассчитаны по примерным рецептам.</p>
-  </section>;
 }
 
 export function Spending(){
