@@ -10,7 +10,7 @@ test("builds standalone Pages with correctly resolved current assets",async()=>{
  assert.match(html,/\/nutrition-plan-for-two-spb\/assets\/[^"']+\.js/);
  const path=html.match(/src="\/nutrition-plan-for-two-spb\/(assets\/[^"]+\.js)"/)[1];
  const script=await readFile(new URL(path,root),"utf8");
- for(const label of ["Меню и архив","Что купить","Сначала остатки","Архив: первая неделя","29.08 · чек «Лента»","Europe/Moscow","Пошаговое приготовление"])assert(script.includes(label),label);
+ for(const label of ["Меню и архив","Что купить","На 13 декабря","Архив блюд","Траты по неделям","29.08 · чек «Лента»","Europe/Moscow","Пошаговое приготовление"])assert(script.includes(label),label);
  for(const label of ["Новые 4 недели","Выгода продуктов и ценовые сигналы","Пример журнала следующего месяца","База рецептов"])assert(!script.includes(label),label);
  assert(script.includes("nutrition-plan.html?embed=1&view="));
 });

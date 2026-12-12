@@ -1,0 +1,154 @@
+.december-workspace {max-width:1100px;padding-block:34px 60px;min-height:75vh;color:#203b33}
+.december-workspace h1,.december-workspace h2,.december-workspace h3 {margin:0;line-height:1.2;color:inherit;letter-spacing:-.025em}
+.december-workspace h1 {font-size:clamp(2rem,4vw,2.9rem);font-weight:730}
+.december-workspace h2 {font-size:1.32rem}
+.december-workspace h3 {font-size:1.03rem}
+.december-workspace p {line-height:1.55;color:#52675e;margin:10px 0}
+.december-workspace small,.menu-line small,.cooked-action small {display:block;font-size:.875rem;line-height:1.45;color:#566b61;font-weight:400}
+.section-lead,.chart-head,.shop-heading,.library-selector,.balanced-row,.recipe-cost,.cooked-action {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.section-lead {margin:0 0 30px}
+.section-lead p {margin:6px 0 0;font-size:.95rem}
+.segments {display:flex;align-items:stretch;gap:4px;padding:4px;background:#e8eee8;border-radius:13px;width:fit-content;max-width:100%}
+.segments button,.primary-button {font:inherit;font-weight:650;font-size:.96rem;border:0;border-radius:10px;min-height:42px}
+.segments button {background:transparent;color:#365b48;padding:9px 20px}
+.segments button[aria-pressed=true] {background:white;color:#193e2b;box-shadow:0 1px 5px #214a351c}
+.primary-button {background:#28553e;color:white;padding:11px 20px}
+.primary-button:hover,.primary-button:focus-visible {background:#183c2b}
+.planner-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,32%);gap:clamp(24px,4vw,50px);align-items:start}
+.planner-grid>* {min-width:0}
+.menu-group {margin-bottom:34px}
+.menu-group h2,.shop-group h3,.cooked-list h2 {padding:0 0 14px;border-bottom:2px solid #28553e}
+.menu-line,.archived-meal,.history-summary {appearance:none;width:100%;margin:0;display:grid;gap:15px;align-items:center;text-align:left;background:transparent;color:inherit;border:0;border-radius:0;padding:18px 4px;line-height:1.36;cursor:pointer}
+.menu-line,.archived-meal {grid-template-columns:94px minmax(0,1fr) auto;border-bottom:1px solid #d5dfd6}
+.menu-line:hover,.history-summary:hover,.archived-meal:hover,.product-detail summary:hover {background:#edf4ed}
+.menu-line strong,.history-summary strong,.archived-meal strong {font-weight:650;font-size:1.04rem;letter-spacing:-.012em}
+.meal-date b {color:#35634b;font-weight:650}
+.meal-date small,.menu-name small,.menu-cost small,.history-summary small {margin-top:4px}
+.menu-name em {font-style:normal;color:#276743;font-weight:650;margin-left:10px}
+.menu-cost,.history-summary>span:last-child,.product-detail strong,.balanced-row strong,.spending-row strong {font-weight:650;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.planner-side {display:grid;gap:18px}
+.basket-summary,.portion-box,.panel-detail,.option-list {padding:22px;border-radius:18px}
+.basket-summary {background:#244a38;color:#fff}
+.basket-summary h2 {font-size:1.04rem;font-weight:500;color:#d9ebde}
+.basket-summary>strong {display:block;font-size:clamp(1.7rem,2.4vw,2rem);line-height:1.2;margin:7px 0 22px;letter-spacing:-.025em}
+.basket-summary>div {display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #ffffff35;font-size:.9rem}
+.basket-summary b {font-weight:600;white-space:nowrap}
+.basket-summary .primary-button {background:#f4faee;color:#153a27;width:100%;margin-top:14px}
+.basket-summary .primary-button:hover {background:white}
+.portion-box,.option-list,.spend-metrics section {background:#edf3ec}
+.portion-box p:last-child,.option-list p:last-child {margin-bottom:0}
+.panel-detail {border:1px solid #d5e0d7;background:#fff;margin:16px 0}
+.planner-side>.panel-detail {margin:0}
+.panel-detail summary {cursor:pointer;font-weight:650;line-height:1.4}
+.panel-detail[open]>summary {margin-bottom:16px}
+.panel-detail ul {padding-left:20px;margin-block:8px 0}
+.panel-detail li {margin-bottom:10px;color:#42574d}
+.december-workspace .help-line {font-size:.94rem;max-width:790px;margin-block:14px 20px}
+.period-switch {margin-bottom:26px}
+.shop-heading {padding-bottom:12px}
+.shop-heading strong {font-size:1.35rem}
+.shop-group {margin-top:20px}
+.shop-group h3 {padding-bottom:9px}
+.product-detail,.archive-dish,.current-cooked {border-bottom:1px solid #d5dfd6}
+.product-detail summary {display:grid;grid-template-columns:minmax(0,1fr) 90px 106px;gap:8px;align-items:center;font-weight:500;cursor:pointer;padding:13px 3px}
+.product-detail summary span:first-child:before,.archive-dish summary>span:first-child strong:before {content:'';display:inline-block;width:6px;height:6px;vertical-align:middle;border-bottom:1.5px solid #41664e;border-right:1.5px solid #41664e;transform:rotate(-45deg);margin:0 12px 3px 1px}
+.product-detail[open] summary span:first-child:before,.archive-dish[open] summary>span:first-child strong:before {transform:rotate(45deg)}
+.line-explanation {margin-bottom:12px;background:#eef3ed;border-radius:12px;padding:10px 18px;font-size:.95rem}
+.line-explanation ul {padding-left:20px;color:#405849}
+.line-explanation li {margin:5px 0}
+.option-list {display:grid;gap:12px}
+.option-list h3 {margin-top:12px}
+.option-list label {display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.option-list label>span:first-of-type {flex:1}
+.option-list label>span:last-child:not(:only-of-type) {white-space:nowrap;font-size:.94rem}
+.option-list input {flex-shrink:0;width:19px;height:19px;margin:2px 0;accent-color:#28553e}
+.option-list p {font-size:.9rem}
+.panel-detail .option-list {background:transparent;padding:0}
+.balanced-row {border-top:1px solid #cfddd1;padding:10px 0}
+.history-summary {grid-template-columns:minmax(0,1fr) auto;padding-block:17px}
+.current-cooked {font:inherit}
+.cooked-list {margin-bottom:28px}
+.library-selector {margin:24px 0}
+.library-selector select {width:min(100%,320px);appearance:none;padding:10px 34px 10px 12px;color:#244a38;border-radius:9px;border:1px solid #b9ccbe;background:linear-gradient(45deg,transparent 50%,#244a38 50%) calc(100% - 18px) center/6px 6px no-repeat,linear-gradient(135deg,#244a38 50%,transparent 50%) calc(100% - 12px) center/6px 6px no-repeat,#fafcfa}
+.menu-library .meal-list {display:block;margin-top:12px}
+.archived-meal {grid-template-columns:190px minmax(0,1fr) auto}
+.spend-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.spend-metrics section {padding:22px;border-radius:16px}
+.spend-metrics section:first-child {background:#244a38;color:white}
+.spend-metrics strong {display:block;margin-top:7px;font-size:clamp(1.4rem,2.25vw,1.9rem);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.chart-head {margin:32px 0 8px}
+.chart-head .text-button {font-size:.95rem}
+.week-chart {border-block:1px solid #d5dfd6}
+.spending-row {display:grid;grid-template-columns:212px 1fr 132px;gap:18px;align-items:center;padding:11px 4px}
+.spending-row+.spending-row {border-top:1px solid #e1e9e1}
+.bar-track,.bar-track>div {height:13px;border-radius:4px}
+.bar-track {background:#e2ebe3}
+.bar-track>div {background:#548565}
+.bar-track .peak-bar {background:#b56c47}
+.no-record {border-top:1px dashed #b5c5b9}
+.no-record+strong {color:#627568;font-weight:450}
+.receipts-log .shell {width:100%;margin-top:20px}
+.receipts-log .expense-row {display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #d9e3da;padding:12px 0}
+.receipts-log .expense-row strong {white-space:nowrap}
+.recipe .recipe-body li,.recipe .recipe-note,.recipe .recipe-meta span {font-size:.98rem}
+.recipe .recipe-meta {flex-wrap:wrap}
+.recipe .recipe-head h2 {overflow-wrap:anywhere;line-height:1.18}
+.recipe-cost,.cooked-action {margin:0 24px 18px;font-size:.95rem}
+.recipe-cost {padding-block:12px;border-block:1px solid #d5dfd6}
+.cooked-action {margin-top:12px}
+.recipe-cost b {white-space:nowrap}
+.recipe .recipe-head button {flex-shrink:0}
+.december-workspace button,.december-workspace article,.december-workspace span,.december-workspace p,.december-workspace h2,.december-workspace details {overflow-wrap:anywhere}
+@media(max-width:900px){
+  .planner-grid {grid-template-columns:1fr}
+  .planner-side {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-grid .planner-side {grid-row:1}
+  .menu-line {grid-template-columns:85px minmax(0,1fr) 104px}
+  .planner-side .panel-detail {grid-column:1/-1}
+  .spend-metrics section {padding:16px}
+}
+@media(max-width:680px){
+  .december-workspace {width:calc(100% - 32px);padding-top:22px}
+  .december-workspace h2 {font-size:1.18rem}
+  .section-lead {margin-bottom:22px}
+  .section-lead .segments {width:100%}
+  .segments button {flex:1;padding:8px 12px}
+  .period-switch {width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .period-switch button:last-child {grid-column:1/-1}
+  .planner-side {grid-template-columns:1fr}
+  .menu-line {grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0}
+  .meal-date {grid-column:1/-1;display:flex;align-items:baseline;gap:9px}
+  .meal-date small {margin:0}
+  .menu-name strong,.menu-cost,.history-summary strong {font-size:1rem}
+  .menu-cost {align-self:start}
+  .panel-detail,.option-list,.basket-summary,.portion-box {padding:16px}
+  .spend-metrics {grid-template-columns:1fr 1fr;gap:9px}
+  .spend-metrics section:first-child {grid-column:1/-1}
+  .spend-metrics strong {font-size:1.17rem}
+  .spend-metrics section:first-child strong {font-size:1.6rem}
+  .spend-metrics section {padding:12px}
+  .spend-metrics section span,.spending-row strong,.spending-row span {font-size:.9rem}
+  .spending-row {grid-template-columns:1fr auto;gap:7px 5px;padding:12px 0}
+  .bar-track,.no-record {grid-column:1/-1;grid-row:2}
+  .bar-track,.bar-track>div {height:7px}
+  .spending-row small {display:inline;margin-left:7px}
+  .product-detail summary {grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+  .product-detail summary>span:first-child {grid-column:1/-1}
+  .product-detail summary span:nth-child(2) {padding-left:20px;color:#52675e}
+  .history-summary,.archived-meal {grid-template-columns:1fr;gap:8px}
+  .history-summary>span:last-child {display:flex;align-items:baseline;gap:12px;text-align:left;white-space:normal;flex-wrap:wrap}
+  .receipt-history>div {flex-wrap:wrap}
+  .recipe-cost,.cooked-action {margin-inline:16px;gap:8px}
+  .topbar .page-tabs-shell {padding:0}
+  .topbar .page-tabs {width:100%;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px 8px}
+  .topbar .page-tabs button {font-size:.875rem;line-height:1.24;min-height:44px;padding:4px}
+  .topbar .topbar-inner {min-height:48px}
+}
+@media(max-width:375px){
+  .topbar .page-tabs {grid-template-columns:1fr 1fr}
+  .topbar .page-tabs button {min-height:35px}
+  .menu-line {grid-template-columns:1fr}
+  .menu-cost,.menu-cost small {display:inline}
+  .menu-cost small {margin-left:5px}
+  .spend-metrics {grid-template-columns:1fr}
+}
