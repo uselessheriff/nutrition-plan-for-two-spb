@@ -70,7 +70,7 @@ test('confirmed cooking and paid weeks exclude missing amounts and old plans',()
   for(const record of cookedHistory)assert.equal(record.lines.reduce((s,r)=>s+r.amount,0),record.amount);
   assert.equal(cookedHistory.find(r=>r.title.startsWith('Пицца')).partial,true);
   assert.equal(cookedHistory.find(r=>r.title.startsWith('Творожно-овсяные')).servings,4);
-  assert.deepEqual(weeklySpend.map(w=>w.week),Array.from({length:15},(_,i)=>i+1));
-  assert.equal(weeklySpend.reduce((s,r)=>s+r.amount,0),7217161);
-  assert.equal(weeklySpend.at(-1).amount,782710);
+  assert.deepEqual(weeklySpend.slice(0,15).map(w=>w.week),Array.from({length:15},(_,i)=>i+1));
+  assert.equal(weeklySpend.slice(0,15).reduce((s,r)=>s+r.amount,0),7217161);
+  assert.equal(weeklySpend[14].amount,782710);
 });

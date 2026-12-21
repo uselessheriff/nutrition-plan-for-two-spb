@@ -13,11 +13,11 @@ test("opens the December plan with four sections and a separate archive",async()
  assert.equal(response.status,200);
  const html=await response.text();
  for(const id of ["archive","purchases","stock","expenses"])assert(html.includes('page-tab-'+id));
- assert(html.includes('13–20 декабря'));
- assert(html.includes('Воскресенье, 13 декабря'));
- assert(html.includes('Неделя 14–20 декабря'));
+ assert(html.includes('21–27 декабря'));
+ assert(html.includes('Будни · 21–25 декабря'));
+ assert(html.includes('Выходные · 26–27 декабря'));
  assert(html.includes('id="open-archive"'));
- assert.equal((html.match(/class="menu-line"/g)??[]).length,12);
+ assert.equal((html.match(/class="menu-line"/g)??[]).length,10);
  assert(!html.includes('archive-week-tab-16'));
  assert(!html.includes('Меню и архив · недели 1–16'));
  for(const removed of ["Новые 4 недели","Пример журнала","Выгода продуктов и ценовые сигналы","База рецептов","Выберите месячный лимит"])assert(!html.includes(removed),removed);

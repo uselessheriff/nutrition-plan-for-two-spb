@@ -152,3 +152,16 @@
   .menu-cost small {margin-left:5px}
   .spend-metrics {grid-template-columns:1fr}
 }
+.week-choices h2,.last-expenses h2,.kitchen-notes h2,.single-purchase h2 {margin:0 0 8px;line-height:1.3}
+.week-choices small,.stock-list small {display:block;line-height:1.5;color:#516451;margin-top:3px}
+.week-choices input {margin-top:5px;flex-shrink:0;accent-color:#244a38}
+.stock-list .balanced-row,.last-expenses .balanced-row,.single-purchase .balanced-row {padding:12px 0;border-bottom:1px solid #dfe7df;gap:12px}
+.stock-list strong,.last-expenses strong,.single-purchase strong {font-variant-numeric:tabular-nums;white-space:nowrap}
+.kitchen-notes,.last-expenses {margin:22px 0}
+.kitchen-notes a,.single-purchase a {color:#26563e;text-underline-offset:3px}
+.single-purchase p,.last-expenses p,.kitchen-notes p {margin-top:14px;line-height:1.55}
+@media(max-width:540px){
+  .stock-list .balanced-row {flex-wrap:wrap;gap:3px 14px}
+  .stock-list small {font-size:12px}
+  .week-choices,.single-purchase,.last-expenses,.kitchen-notes {padding:16px}
+}

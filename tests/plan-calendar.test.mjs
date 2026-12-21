@@ -41,7 +41,9 @@ test("maps Moscow Monday-to-Sunday boundaries to the nineteen explicit plan week
     ["2026-12-06T21:00:00.000Z", "in_plan", 18],
     ["2026-12-13T20:59:59.999Z", "in_plan", 18],
     ["2026-12-13T21:00:00.000Z", "in_plan", 19],
-    ["2026-12-20T21:00:00.000Z", "after_plan", null],
+    ["2026-12-20T21:00:00.000Z", "in_plan", 20],
+    ["2026-12-27T20:59:59.999Z", "in_plan", 20],
+    ["2026-12-27T21:00:00.000Z", "after_plan", null],
   ];
 
   for (const [at, phase, activePlanWeek] of cases) {
@@ -56,12 +58,12 @@ test("keeps temporal statuses separate from the menu archive and purchase state"
   const sunday = calendar.getPlanCalendar(instant("2026-08-30T12:00:00.000Z"));
   assert.equal(sunday.moscowDateKey, "2026-08-30");
   assert.equal(sunday.activePlanWeek, 3);
-  assert.deepEqual(sunday.weeks.map((week) => week.temporalStatus), ["past", "past", "current", ...Array(16).fill("future")]);
+  assert.deepEqual(sunday.weeks.map((week) => week.temporalStatus), ["past", "past", "current", ...Array(17).fill("future")]);
 
   const monday = calendar.getPlanCalendar(instant("2026-08-30T21:00:00.000Z"));
   assert.equal(monday.moscowDateKey, "2026-08-31");
   assert.equal(monday.activePlanWeek, 4);
-  assert.deepEqual(monday.weeks.map((week) => week.temporalStatus), ["past", "past", "past", "current", ...Array(15).fill("future")]);
+  assert.deepEqual(monday.weeks.map((week) => week.temporalStatus), ["past", "past", "past", "current", ...Array(16).fill("future")]);
 });
 
 test("formats Russian Moscow date and time and reports the ISO week", () => {

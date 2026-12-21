@@ -4,8 +4,9 @@ import "./compact-workspace.css";
 import "./december.css";
 import "./dish-archive.css";
 import {DishArchive} from "./dish-archive";
-import {Menu,Stock,Purchases,Spending} from "./december-sections";
-import {initialOptions,rubles,type BasketOptions,type MenuCard} from "./december-shopping";
+import {Menu,Stock,Purchases,Spending,selectedPlan,type PlanOptions} from "./december-sections";
+import weekTwenty from "./week-twenty-data.json";
+import {initialOptions,rubles,downloadCSV,shoppingCSV,type MenuCard} from "./december-shopping";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { baseWeeks, expenses, weekFourPurchases, type Meal, type Week } from "./plan-data";
 import { recipeDetails } from "./recipe-details";
@@ -25,6 +26,9 @@ const historicalWeeks: Week[] = baseWeeks.map(week=>({...week,meals:week.meals.m
  return {...meal,recipe:{...meal.recipe,ingredients:[...meal.recipe.ingredients,...(details.addIngredients??[])],steps:details.steps,note:details.note??meal.recipe.note}};
 })}));
 const menuWeeks=[...historicalWeeks,...futureMenuWeeks,...novemberMenuWeeks];
+const archiveWeeks:Week[]=[...menuWeeks,...weekTwenty.previous.map(week=>({...week,focus:"",variety:[],shopping:[],prep:[]}))];
+const pastWeek=(number:number)=>archiveWeeks.find(w=>w.number===number)!;
+const preferenceKey="peterburg-ration.2026-12-21";
 const historicalTotals=historicalWeeks.map(week=>week.number===4?weekFourPurchases.reduce((sum,item)=>sum+item.price,0):week.actualTotal??0);
 const confirmedPurchases=[...expenses,...weekFourPurchases.map(item=>({source:item.source,name:item.name,category:item.category,amount:item.price}))];
 const confirmedTotal=confirmedPurchases.reduce((sum,item)=>sum+item.amount,0);
@@ -160,9 +164,9 @@ const cookedKey="peterburg-ration.cooked.dec2026";
 export default function Home(){
   const [activePage,setActivePage]=useState<PageId>("archive");
   const [view,setView]=useState<PlanView>("menu");
-  const [weekNumber,setWeekNumber]=useState(16);
+  const [weekNumber,setWeekNumber]=useState(19);
   const [selected,setSelected]=useState<CurrentOrPast|null>(null);
-  const [options,setOptions]=useState<BasketOptions>(initialOptions);
+  const [options,setOptions]=useState<PlanOptions>({backup:false,swap:false});
   const [cooked,setCooked]=useState<string[]>([]);
   const [storageFailed,setStorageFailed]=useState(false);
   const [ledgerOpen,setLedgerOpen]=useState(false);
@@ -173,7 +177,17 @@ export default function Home(){
   const toggleButton=useRef<HTMLButtonElement>(null);
   const clock=useMoscowClock();
   const calendar=clock?getPlanCalendar(clock.now):null;
-  const archived=menuWeeks[weekNumber-1];
+  const archived=pastWeek(weekNumber);
+  function choose(next:PlanOptions){
+    setOptions(next);
+    try{localStorage.setItem(preferenceKey,JSON.stringify(next));}catch{/* The session still works without storage. */}
+  }
+  useEffect(()=>{
+    try{
+      const data=JSON.parse(localStorage.getItem(preferenceKey)??'null');
+      if(data)setOptions({backup:data.backup===true,swap:data.swap===true});
+    }catch{/* Start with the default menu. */}
+  },[]);
   useEffect(()=>{
     try{
       const data=JSON.parse(localStorage.getItem(cookedKey)??'[]');
@@ -253,7 +267,7 @@ export default function Home(){
     <main className="shell december-workspace">
       {activePage==="archive"&&<section id="page-archive" role="tabpanel" aria-labelledby="page-tab-archive">
         <div className="section-lead">
-          <div><h1>{view==="menu"?"13–20 декабря":"Архив блюд"}</h1>
+          <div><h1>{view==="menu"?"21–27 декабря":"Архив блюд"}</h1>
             <p>{view==="menu"?"Меню на двоих":'В списке указана цена последней версии. Раскройте блюдо, чтобы сравнить недели.'}{calendar&&view==="menu"?' · '+calendar.russianDate+' · '+calendar.moscowTime+' МСК':''}</p>
           </div>
           <div className="segments">
@@ -261,27 +275,28 @@ export default function Home(){
             <button aria-pressed={view==="archive"} id="open-archive" onClick={()=>selectMenu("archive")}>Архив</button>
           </div>
         </div>
-        {view==="menu"?<Menu openMeal={openMeal} options={options} cooked={cooked} today={calendar?.moscowDateKey} showShopping={()=>showPage("purchases")}/>:<>
+        {view==="menu"?<Menu change={choose} openMeal={openMeal} options={options} cooked={cooked} today={calendar?.moscowDateKey} showShopping={()=>showPage("purchases")}/>:<>
           <div className="past-plans">
           <details className="panel-detail menu-library">
-            <summary>Прошлые меню · 16 недель</summary>
+            <summary>Прошлые меню · по 20 декабря</summary>
             <p>Откройте неделю, чтобы посмотреть меню по дням.</p>
             <div className="library-selector"><label htmlFor="archive-period">Выберите неделю</label>
               <select id="archive-period" value={weekNumber} onChange={event=>setWeekNumber(Number(event.target.value))}>
-                {[...menuWeeks].reverse().map(week=><option key={week.number} value={week.number}>{week.number} · {formatPlanWeekRange(PLAN_WEEK_RANGES[week.number-1]).replace(' 2026','')}</option>)}
+                {[...archiveWeeks].reverse().map(week=><option key={week.number} value={week.number}>{week.number} · {week.number===18?'13 декабря':formatPlanWeekRange(PLAN_WEEK_RANGES[week.number-1]).replace(' 2026','')}</option>)}
               </select>
             </div>
             <h2>{archived.title}</h2>
+            {weekNumber>=18&&<p>Сохранён план на 13–20 декабря. Из него подтверждена паста с беконом. Отдельно учитываются ваши отметки на этом устройстве.</p>}
             <div className="meal-list">{archived.meals.map((entry,index)=>{
               const history=weekNumber<=3?getMealHistoryByMenuKey(weekNumber+':'+entry.title):weekNumber===5?futureWeekFiveOutcomes[index]:undefined;
               return <button className="archived-meal" type="button" aria-haspopup="dialog" key={index} onClick={event=>{
                 setRecipeTrigger(event.currentTarget);
-                setSelected({meal:entry,label:'Неделя '+weekNumber+' · '+entry.day+' · '+entry.type});
+                setSelected({meal:entry,current:weekNumber>=18?entry as MenuCard:undefined,label:'Неделя '+weekNumber+' · '+entry.day+' · '+entry.type});
               }}><span>{entry.day} · {entry.type}</span><strong>{entry.title}</strong>
-                <small>{history?.outcome&&history.outcome!=="unconfirmed"?mealOutcomeLabels[history.outcome]:'Рецепт'}</small>
+                <small>{weekNumber>=18?(cooked.includes((entry as MenuCard).id)||(entry as MenuCard).id==='2026-12-20-Ужин'?'Готовили':'В меню'):history?.outcome&&history.outcome!=="unconfirmed"?mealOutcomeLabels[history.outcome]:'Рецепт'}</small>
               </button>;
             })}</div>
-            {weekNumber>4&&<details className="panel-detail"><summary>Подготовка и дополнения</summary>
+            {weekNumber>4&&weekNumber<=16&&<details className="panel-detail"><summary>Подготовка и дополнения</summary>
               <ul>{archived.prep.map(line=><li key={line}>{line}</li>)}</ul>
               {(weekNumber===16?travelMenuExtras:weekNumber>=13?novemberMenuExtras:futureExtras[weekNumber-5]).map(extra=><article key={extra.title}><h3>{extra.title}</h3><p>{extra.how}</p><small>{extra.quantity}</small></article>)}
             </details>}
@@ -289,6 +304,7 @@ export default function Home(){
           </details>
           <details className="panel-detail" onToggle={event=>setOldShopping(event.currentTarget.open)}>
             <summary>Архив списков покупок</summary>
+            <p><button className="text-button" onClick={()=>downloadCSV(shoppingCSV(initialOptions,"all"),"План-13-20-декабря.csv")}>Скачать план закупки на 13–20 декабря · CSV</button></p>
             <div className="segments">
               <button aria-pressed={shoppingCycle==="october"} onClick={()=>setShoppingCycle("october")}>Недели 5–12</button>
               <button aria-pressed={shoppingCycle==="november"} onClick={()=>setShoppingCycle("november")}>Недели 13–16</button>
@@ -296,15 +312,15 @@ export default function Home(){
             {oldShopping&&<PlanFrame view="shopping" november={shoppingCycle==="november"}/>}
           </details>
           </div>
-          <DishArchive openMeal={openMeal} cooked={cooked} openRecipe={(week,index,target)=>{
-            const past=menuWeeks[week-1].meals[index];
+          <DishArchive openMeal={openMeal} cooked={cooked} current={selectedPlan(options).meals} openRecipe={(week,index,target)=>{
+            const past=pastWeek(week).meals[index];
             setRecipeTrigger(target);
-            setSelected({meal:past,label:'Неделя '+week+' · '+past.day+' · '+past.type});
+            setSelected({meal:past,current:week>=18?past as MenuCard:undefined,label:'Неделя '+week+' · '+past.day+' · '+past.type});
           }}/>
         </>}
       </section>}
-      {activePage==="purchases"&&<section id="page-purchases" role="tabpanel" aria-labelledby="page-tab-purchases"><Purchases options={options} change={setOptions}/></section>}
-      {activePage==="stock"&&<section id="page-stock" role="tabpanel" aria-labelledby="page-tab-stock"><Stock options={options} change={setOptions}/></section>}
+      {activePage==="purchases"&&<section id="page-purchases" role="tabpanel" aria-labelledby="page-tab-purchases"><Purchases options={options} change={choose}/></section>}
+      {activePage==="stock"&&<section id="page-stock" role="tabpanel" aria-labelledby="page-tab-stock"><Stock options={options} change={choose}/></section>}
       {activePage==="expenses"&&<section id="page-expenses" role="tabpanel" aria-labelledby="page-tab-expenses">
         <Spending/>
         <details className="panel-detail receipts-log" onToggle={event=>setLedgerOpen(event.currentTarget.open)}><summary>Чеки, докупки и журнал расходов</summary>
@@ -328,13 +344,20 @@ export default function Home(){
         <div className="recipe-head"><div><span>{selected.label}</span><h2 id="recipe-title">{meal.title}</h2></div>
           <button ref={closeButton} type="button" aria-label="Закрыть рецепт" onClick={()=>setSelected(null)}>×</button></div>
         <div className="recipe-meta"><span>{meal.recipe.time}</span><span>{meal.batch}</span></div>
-        {card&&<div className="recipe-cost"><span>Ингредиенты на всё блюдо <b>{rubles(card.amount)}</b></span><span>На порцию <b>{rubles(Math.round(card.amount/card.yieldCount))}</b></span></div>}
+        {card&&card.amount>0&&<div className="recipe-cost"><span>Всё блюдо ≈ <b>{rubles(card.amount)}</b></span><span>На порцию ≈ <b>{rubles(Math.round(card.amount/card.yieldCount))}</b></span></div>}
         <div className="recipe-body">
-          <div><h3>Ингредиенты на {meal.recipe.portions}</h3><ul>{meal.recipe.ingredients.map((s,i)=><li key={i}>{s}</li>)}</ul></div>
+          <div><h3>{card?.date===24?'На всю начинку и рис':card?.amount===0?'Что понадобится':'Ингредиенты на '+meal.recipe.portions}</h3><ul>{meal.recipe.ingredients.map((s,i)=><li key={i}>{s}</li>)}</ul></div>
           <div><h3>Пошаговое приготовление</h3><ol>{meal.recipe.steps.map((s,i)=><li key={i}>{s}</li>)}</ol></div>
         </div>
         {meal.recipe.note&&<p className="recipe-note">{meal.recipe.note}</p>}
-        {card&&<div className="cooked-action">
+        {card?.date===25&&!card.amount&&<button type="button" className="primary-button" onClick={()=>{
+          const next={...options,backup:true};
+          choose(next);
+          const dish=selectedPlan(next).meals.find(m=>m.date===25)!;
+          setSelected({...selected,meal:dish,current:dish});
+          closeButton.current?.focus();
+        }}>Показать рецепт гречки</button>}
+        {card&&card.amount>0&&card.id!=="2026-12-20-Ужин"&&<div className="cooked-action">
           <button ref={toggleButton} className="primary-button" aria-pressed={cooked.includes(card.id)} onClick={()=>markCooked(card.id)}>{cooked.includes(card.id)?"Снять отметку «Готовили»":"Отметить как приготовленное"}</button>
           <small>{storageFailed?'Отметка доступна до перезагрузки страницы.':'Отметка видна в архиве на этом устройстве.'}</small>
         </div>}

@@ -1,4 +1,12 @@
-// Food purchases in kopecks, one record per reported week.
+// Historical amounts and the December food budget in kopecks.
+export const lastExpenses = [
+  {label:'Яндекс Еда · продукты, заказ 12 декабря',amount:455292,approx:false},
+  {label:'Доставка заказа',amount:25800,approx:false},
+  {label:'Сервисный сбор',amount:9900,approx:false},
+  {label:'Мак',amount:74900,approx:false},
+  {label:'Пирожные · два захода вместе',amount:70000,approx:true},
+  {label:'Сливки и молоко к торту',amount:44500,approx:true}
+];
 export const weeklySpend = [
   {
     "week": 1,
@@ -74,5 +82,9 @@ export const weeklySpend = [
     "week": 15,
     "amount": 782710,
     "lines": 28
+  },
+  {
+    week:19, amount:lastExpenses.reduce((sum,item)=>sum+item.amount,0),
+    lines:lastExpenses.length, partial:true, approx:true
   }
 ];
