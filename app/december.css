@@ -165,3 +165,9 @@
   .stock-list small {font-size:12px}
   .week-choices,.single-purchase,.last-expenses,.kitchen-notes {padding:16px}
 }
+.dinner-item {padding:16px 0;border-bottom:1px solid #d6e0d6}
+.single-purchase .dinner-item .balanced-row {padding:0;align-items:baseline;flex-wrap:wrap;border:0;gap:5px 12px}
+.single-purchase .dinner-item strong {text-align:left;white-space:normal;flex:1 1 215px}
+.dinner-item b {white-space:nowrap;color:#244a38;font-variant-numeric:tabular-nums}
+.dinner-item .pack-size {margin:6px 0;font-weight:600;color:#31563f}
+.single-purchase .dinner-item p {font-size:.93rem;margin:5px 0 0;color:#526256}

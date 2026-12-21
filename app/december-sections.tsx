@@ -4,9 +4,9 @@ import {weeklySpend,lastExpenses} from './weekly-spend';
 import {formatPlanWeekRange,PLAN_WEEK_RANGES} from './plan-calendar';
 import week from './week-twenty-data.json';
 
-export type PlanOptions={backup:boolean;swap:boolean};
+export type PlanOptions={skipFriday:boolean;swap:boolean};
 type Choices={options:PlanOptions;change:(options:PlanOptions)=>void};
-export const selectedPlan=({backup,swap}:PlanOptions)=>week.plans[Number(backup)+2*Number(swap)];
+export const selectedPlan=({skipFriday,swap}:PlanOptions)=>week.plans[Number(skipFriday)+2*Number(swap)];
 const {purchase}=week;
 const shortRange=(week:number)=>formatPlanWeekRange(PLAN_WEEK_RANGES[week-1]).replace(' 2026','');
 const weeksWithData=weeklySpend.length;
@@ -22,8 +22,8 @@ function ChoicesBox({options,change}:Choices){
     <h2>Варианты на неделю</h2>
     <label><input type="checkbox" checked={options.swap} onChange={event=>change({...options,swap:event.target.checked})}/>
       <span><b>Суп с булгуром</b><small>Если горох молотый или вид неясен, используйте 1 пакетик булгура. Для горохового супа нужны колотые половинки.</small></span></label>
-    <label><input type="checkbox" checked={options.backup} onChange={event=>change({...options,backup:event.target.checked})}/>
-      <span><b>Гречка в пятницу</b><small>Если готовых порций не хватит, перенесём морковь и лук из субботнего ужина в гречку.</small></span></label>
+    <label><input type="checkbox" checked={options.skipFriday} onChange={event=>change({...options,skipFriday:event.target.checked})}/>
+      <span><b>Пятница без готовки</b><small>Если планы изменились, уберём из закупки филе, грибы и тортильи. Сыр останется для субботы.</small></span></label>
   </section>;
 }
 type MenuProps=Choices & {cooked:string[];today?:string;showShopping:()=>void;openMeal:(meal:MenuCard,event:MouseEvent<HTMLButtonElement>)=>void};
@@ -50,43 +50,57 @@ export function Menu({options,change,openMeal,cooked,today,showShopping}:MenuPro
       <section className="panel-detail kitchen-notes">
         <h2>Одна сковорода индейки на два ужина</h2>
         <p>В четверг приготовьте сразу 600 г фарша с луком и морковью. Разделите готовую смесь пополам до добавления риса. Одну часть добавьте к рису, вторую быстро охладите в неглубоком контейнере и заморозьте в тот же вечер. В субботу вечером переложите её в холодильник.</p>
-        <p>Подсказки по <a href="https://www.foodsafety.gov/food-safety-charts/meat-poultry-charts" target="_blank" rel="noreferrer">температуре приготовления</a> и <a href="https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely" target="_blank" rel="noreferrer">хранению готовых порций</a>.</p>
+        <p>Подсказки по <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noreferrer">температуре приготовления</a> и <a href="https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely" target="_blank" rel="noreferrer">хранению готовых порций</a>.</p>
       </section>
     </div>
     <aside className="planner-side">
       <section className="basket-summary">
-        <h2>Докупить на неделю</h2><strong>≈ {rubles(purchase.amount)}</strong>
-        <div><span>«Вкусная соль» Restoria</span><b>400 г</b></div>
+        <h2>Докупить на неделю</h2><strong>≈ {rubles(plan.buyTotal)}</strong>
+        <div><span>{options.skipFriday?'На субботу':'На пятницу и субботу'}</span><b>{rubles(plan.buyTotal-purchase.amount)}</b></div>
+        <div><span>Restoria · 400 г</span><b>{rubles(purchase.amount)}</b></div>
         <button className="primary-button" onClick={showShopping}>Что купить</button>
       </section>
       <ChoicesBox options={options} change={change}/>
       <section className="portion-box"><h2>Как делим порции</h2>
         <p>В понедельник доедаем пасту. Со вторника готовим по три порции на будничные ужины и ужин в воскресенье. Третья порция — на следующий обед.</p>
         <p>Завтраки, субботний ужин и шарлотка в воскресенье — на двоих.</p>
-        <p>Стоимость ингредиентов из запасов и покупки составит примерно <b>{rubles(plan.total)}</b>. Паста уже учтена в прошлой неделе.</p>
+        <p>Стоимость использованных ингредиентов с учётом домашних запасов — примерно <b>{rubles(plan.total)}</b>. Паста уже учтена в прошлой неделе.</p>
       </section>
     </aside>
   </div>;
 }
 
-export const saltCSV='\uFEFFПродукт;Нужно;Купить;Останется;Ориентир за пачку, ₽\r\n'+purchase.name+';6 г;1 × 400 г;394 г;125,00\r\n';
+type Plan=ReturnType<typeof selectedPlan>;
+export function shoppingForWeek(plan:Plan){
+  const table=[['Продукт','Не хватает, г','Купить','Останется, г','Ориентир, ₽','Куда пойдёт'],
+    ...plan.shopping.map(r=>[r.name,r.need,r.pack,r.left,(r.amount/100).toFixed(2).replace('.',','),r.note]),
+    ['Итого без доставки','','','',(plan.buyTotal/100).toFixed(2).replace('.',','),'']];
+  return '\uFEFF'+table.map(line=>line.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n')+'\r\n';
+}
 export function Purchases({options,change}:Choices){
-  const salt=selectedPlan(options).stock.find(item=>item.id==='mix')!;
+  const plan=selectedPlan(options);
   return <>
-    <div className="section-lead"><div><h1>Покупки на 21–27 декабря</h1><p>Одна упаковка. Все остальные продукты уже есть дома.</p></div>
-      <button className="text-button" onClick={()=>downloadCSV(saltCSV,'Покупки-21-27-декабря.csv')}>Скачать список CSV</button></div>
+    <div className="section-lead"><div><h1>Покупки на 21–27 декабря</h1><p>Количество к покупке уже рассчитано с учётом запасов.</p></div>
+      <button className="text-button" onClick={()=>downloadCSV(shoppingForWeek(plan),'Покупки-21-27-декабря.csv')}>Скачать список CSV</button></div>
     <div className="planner-grid">
       <section className="panel-detail single-purchase">
-        <h2>{purchase.name}</h2>
-        <div className="balanced-row"><span>Купить</span><strong>1 пачку · {salt.buy} г</strong></div>
-        <div className="balanced-row"><span>Для трёх приготовлений</span><strong>{salt.need}</strong></div>
-        <div className="balanced-row"><span>Останется в шкафу</span><strong>{salt.remaining}</strong></div>
-        <p>По 2 г во вторник к курице, в четверг на всю индейку и в субботу к картофелю. Если этой приправы нет, можно обойтись домашними специями и обычной солью по вкусу.</p>
-        <p>Цена взята как <a href={purchase.source} target="_blank" rel="noreferrer">розничный ориентир</a>. Фактическая цена в Яндекс Еде, доставка и сбор пока неизвестны.</p>
+        <h2>Что купить · {plan.shopping.length} {plan.shopping.length===3?'позиции':'позиций'}</h2>
+        {plan.shopping.map(r=><article key={r.id} data-buy={r.id} className="dinner-item">
+          <div className="balanced-row"><strong>{r.name}</strong><b>≈ {rubles(r.amount)}</b></div>
+          <div className="pack-size">{r.pack}</div>
+          <small>Нужно докупить {r.need} г · {r.left?'останется '+r.left+' г':'используем всё'}</small>
+          <p>{r.note}</p>
+        </article>)}
+        <p>Для продуктов взяты цены прошлых покупок, для приправы — <a href={purchase.source} target="_blank" rel="noreferrer">розничный ориентир</a>. Цены в магазине, сбор и доставка могут отличаться. Если Restoria нет, подойдут обычная соль и специи из шкафа.</p>
       </section>
-      <aside className="planner-side"><section className="basket-summary"><h2>Ориентир за пачку</h2><strong>≈ {rubles(purchase.amount)}</strong>
-      <div><span>Новых расходов по чеку пока нет</span></div></section>
-      <ChoicesBox options={options} change={change}/></aside>
+      <aside className="planner-side"><section className="basket-summary"><h2>Ориентир без доставки</h2><strong>≈ {rubles(plan.buyTotal)}</strong>
+      <div><span>Продукты</span><b>{rubles(plan.buyTotal-purchase.amount)}</b></div>
+      <div><span>Приправа</span><b>{rubles(purchase.amount)}</b></div></section>
+      <ChoicesBox options={options} change={change}/>
+      <section className="portion-box"><h2>Что уже есть</h2>
+        <p>Все 424 г замороженной грудки нужны для вторника. {options.skipFriday?'Дополнительное филе не понадобится.':'Ещё 450 г нужны в пятницу для кесадильи.'}</p>
+        <p>Из 2 кг картошки уйдёт 400 г в суп, 700 г в аэрогриль и 900 г в запеканку. Три яйца пойдут на сырники и шарлотку. Крупы докупать не нужно.</p>
+      </section></aside>
     </div>
   </>;
 }
@@ -98,14 +112,14 @@ export function Stock({options,change}:Choices){
     <div className="planner-grid stock-grid">
       <section><h2>Что будет после 27 декабря</h2>
         <div className="stock-list">{plan.stock.map(r=>
-          <div className="balanced-row" key={r.id} data-stock={r.id}><span>{r.name}<small>{r.buy?'Купим '+r.buy+' г':'Есть '+r.initial} · используем {r.need}</small></span><strong>{r.remaining}</strong></div>)}</div>
+          <div className="balanced-row" key={r.id} data-stock={r.id}><span>{r.name}<small>{r.start?'Есть '+r.initial:''}{r.buy?(r.start?' + купим ':'Купим ')+r.buy+' г':''} · используем {r.need}</small></span><strong>{r.remaining}</strong></div>)}</div>
       </section>
       <aside className="planner-side">
         <ChoicesBox options={options} change={change}/>
         <section className="portion-box"><h2>Открыть и использовать</h2>
           <p>Во вторник весь огурец, все помидоры и одна баночка йогурта 180 г уйдут в салат.</p>
-          <p>В субботу на сырники пойдут 300 г творога и 60 г йогурта. Ещё 200 г творога и 120 г йогурта оставьте к картофелю. Обе упаковки закончатся в тот же день.</p>
-          <p>Масса грудки указана до разморозки, рёбер — с костями. Мука, горчица и овсяные хлопья взвешены приблизительно.</p>
+          <p>На сырники в субботу уйдёт вся пачка творога 500 г. {options.skipFriday?'Подайте к ним вторую баночку йогурта 180 г.':'Из второй баночки йогурта 120 г уйдёт в соус к кесадилье, 60 г останется к сырникам.'}</p>
+          <p>Домашние 424 г грудки взвешены до разморозки, рёбра — с костями. Мука, горчица и овсяные хлопья взвешены приблизительно.</p>
           <p>Сахар есть в шкафу, понадобится {plan.consumed.sugar} г. Соль и специи есть дома. Какао Nesquik 630 г остаётся в запасе.</p>
         </section>
         <details className="panel-detail"><summary>Что не заложено в рецепты</summary>

@@ -8,11 +8,11 @@ const read=path=>readFile(new URL('../app/'+path,import.meta.url),'utf8');
 test('21–27 December published data follows the menu and balances all four variants',async()=>{
   assert.deepEqual(JSON.parse(await read('week-twenty-data.json')),w);
   for(const [index,p] of w.plans.entries()){
-    const backup=index%2===1,swap=index>=2;
+    const skipFriday=index%2===1,swap=index>=2;
     assert.deepEqual(p.meals.map(m=>m.date),[21,22,23,24,25,26,26,27,27,27]);
-    assert.deepEqual(p.meals.map(m=>m.serves),[2,3,3,3,backup?3:2,2,2,2,2,3]);
+    assert.deepEqual(p.meals.map(m=>m.serves),[2,3,3,3,skipFriday?2:3,2,2,2,2,3]);
     assert.equal(p.meals[0].amount,0);
-    assert.equal(p.meals[4].amount>0,backup);
+    assert.equal(p.meals[4].amount>0,!skipFriday);
     assert.equal(p.meals[8].type,'Обед');
     assert.match(p.meals[8].title,/шарлотка/);
     assert.equal(new Set(p.meals.map(m=>m.id)).size,10);
@@ -23,17 +23,32 @@ test('21–27 December published data follows the menu and balances all four var
     const balance=Object.fromEntries(p.stock.map(r=>[r.id,r.left]));
     for(const r of p.stock){
       assert(r.left>=0 && r.left===r.start+r.buy-r.used);
-      if(!['bulgur','buckwheat','peas','oats','flour','oil','butter','mix','mustard'].includes(r.id))assert.equal(r.left,0,r.id);
+      if(!['carrot','cheese','bulgur','buckwheat','peas','oats','flour','oil','butter','mix','mustard'].includes(r.id))assert.equal(r.left,0,r.id);
     }
     assert.equal(balance.bulgur,swap?0:60);
     assert.equal(balance.peas,swap?470:320);
-    assert.equal(balance.buckwheat,backup?120:300);
-    assert.deepEqual([balance.mandarin,balance.oil,balance.butter,balance.flour,balance.oats,balance.mustard],[undefined,90,105,570,120,60]);
+    assert.equal(balance.buckwheat,300);
+    assert.deepEqual([balance.carrot,balance.oil,balance.butter,balance.flour,balance.oats,balance.mustard],[200,skipFriday?80:70,95,550,120,65]);
     assert.equal(p.consumed.turkeymince,600);
     assert.equal(p.consumed.yogurt,360);
     assert.equal(p.consumed.curd,500);
-    for(const id of ['milk','pasta','passata','bacon','mushrooms','banana','fishwhole'])assert(!p.consumed[id]);
-    assert.deepEqual(p.stock.filter(r=>r.buy).map(r=>[r.id,r.buy,r.used,r.left]),[['mix',400,6,394]]);
+    for(const id of ['milk','pasta','passata','bacon','banana','fishwhole'])assert(!p.consumed[id]);
+    assert.deepEqual(p.shopping.map(r=>[r.id,r.weight,r.need,r.left]),[
+      ...(skipFriday?[]:[['chicken',450,450,0],['mushrooms',250,250,0],['pita',400,400,0]]),
+      ['cheese',180,skipFriday?60:180,skipFriday?120:0],['pork',400,400,0],['mix',400,6,394]]);
+    assert.equal(p.buyTotal,skipFriday?44299:93847);
+    assert.equal(p.consumed.chicken,skipFriday?424:874);
+    assert.equal(p.consumed.egg,3);
+    assert.equal(p.consumed.potato,2000);
+    assert.equal(p.consumed.cheese,skipFriday?60:180);
+    assert.equal(p.consumed.mushrooms,skipFriday?undefined:250);
+    assert.equal(p.consumed.pork,400);
+    assert.equal(p.consumed.buckwheat,undefined);
+    assert.equal(balance.mix,394);
+    assert.match(p.meals[5].title,/Сырники/);
+    assert.match(p.meals[6].title,/отбивные.*аэрогриля/);
+    assert.doesNotMatch(JSON.stringify(p),/кремом|карамелизованным луком/);
+    if(!skipFriday)assert.match(p.meals[4].title,/кесадилья/);
     assert.equal(p.total,p.meals.reduce((sum,m)=>sum+m.amount,0));
     assert.match(p.meals[3].recipe.steps.join(' '),/заморозьте/);
     assert.match(p.meals[9].recipe.ingredients.join(' '),/½ смеси четверга/);

@@ -166,7 +166,7 @@ export default function Home(){
   const [view,setView]=useState<PlanView>("menu");
   const [weekNumber,setWeekNumber]=useState(19);
   const [selected,setSelected]=useState<CurrentOrPast|null>(null);
-  const [options,setOptions]=useState<PlanOptions>({backup:false,swap:false});
+  const [options,setOptions]=useState<PlanOptions>({skipFriday:false,swap:false});
   const [cooked,setCooked]=useState<string[]>([]);
   const [storageFailed,setStorageFailed]=useState(false);
   const [ledgerOpen,setLedgerOpen]=useState(false);
@@ -185,7 +185,7 @@ export default function Home(){
   useEffect(()=>{
     try{
       const data=JSON.parse(localStorage.getItem(preferenceKey)??'null');
-      if(data)setOptions({backup:data.backup===true,swap:data.swap===true});
+      if(data)setOptions({skipFriday:data.skipFriday===true,swap:data.swap===true});
     }catch{/* Start with the default menu. */}
   },[]);
   useEffect(()=>{
@@ -351,12 +351,12 @@ export default function Home(){
         </div>
         {meal.recipe.note&&<p className="recipe-note">{meal.recipe.note}</p>}
         {card?.date===25&&!card.amount&&<button type="button" className="primary-button" onClick={()=>{
-          const next={...options,backup:true};
+          const next={...options,skipFriday:false};
           choose(next);
           const dish=selectedPlan(next).meals.find(m=>m.date===25)!;
           setSelected({...selected,meal:dish,current:dish});
           closeButton.current?.focus();
-        }}>Показать рецепт гречки</button>}
+        }}>Вернуть кесадилью на пятницу</button>}
         {card&&card.amount>0&&card.id!=="2026-12-20-Ужин"&&<div className="cooked-action">
           <button ref={toggleButton} className="primary-button" aria-pressed={cooked.includes(card.id)} onClick={()=>markCooked(card.id)}>{cooked.includes(card.id)?"Снять отметку «Готовили»":"Отметить как приготовленное"}</button>
           <small>{storageFailed?'Отметка доступна до перезагрузки страницы.':'Отметка видна в архиве на этом устройстве.'}</small>
